@@ -6,7 +6,7 @@ on:
     paths:
       - "index.html"
       - "app/**"
-      - "*.gradle.kts"
+      - "**/*.gradle.kts"
       - "gradle.properties"
       - ".github/workflows/android.yml"
 jobs:
