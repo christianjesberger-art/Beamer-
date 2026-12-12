@@ -272,10 +272,17 @@ class MainActivity : Activity() {
         sendNativeState(false, "")
     }
 
+    private fun hideCustomView() {
+        (customView?.parent as? android.view.ViewGroup)?.removeView(customView)
+        customView = null
+        customViewCallback?.onCustomViewHidden()
+        customViewCallback = null
+        enterImmersiveMode()
+    }
+
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
-        if (customView != null) (webView.webChromeClient as? WebChromeClient)?.onHideCustomView()
-        else super.onBackPressed()
+        if (customView != null) hideCustomView() else super.onBackPressed()
     }
 
     override fun onDestroy() {
