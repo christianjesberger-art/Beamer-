@@ -618,9 +618,9 @@ function drawTxt(s){
 let au=[0,0,0,0],tm=0,lastMs=0,actx=null,ana=null,fbuf=null,mx=[.05,.05,.05],bavg=0,lastBeat=0,micOn=false;
 let nat=[0,0,0],natOn=false,forceMic=false;
 window.nativeAudio=(b,m,hh2)=>{nat=[b,m,hh2]};
-window.nativeState=(on,msg)=>{natOn=on;if(!on&&msg)forceMic=true;const b=document.getElementById("mic");b.textContent=on?"Musik: System":"Musik: Aus";b.classList.toggle("on",on);if(msg)document.querySelector("#ui p").textContent=msg+(on?"":" Tippe erneut, um das Mikrofon zu nutzen.")};
+window.nativeState=(on,msg)=>{natOn=on;if(!on&&msg)forceMic=true;const b=document.getElementById("mic");b.textContent=on?(msg&&msg.includes("Mikrofon")?"Musik: Mikrofon":"Musik: System"):"Musik: Aus";b.classList.toggle("on",on);if(msg)document.querySelector("#ui p").textContent=msg+(on?"":" Tippe erneut, um die Audioaufnahme erneut zu starten.")};
 async function micToggle(btn){
- if(window.Android&&!forceMic){
+ if(window.Android){
   if(natOn){natOn=false;Android.stopAudio();btn.textContent="Musik: Aus";btn.classList.remove("on");nat=[0,0,0];return}
   Android.startSystemAudio();return;
  }
