@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioRecord
+import android.media.MediaRecorder
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
@@ -157,8 +158,15 @@ class MainActivity : Activity() {
     }
 
     private fun startPlaybackCapture() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
-        val projection = mediaProjection ?: return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            startMicrophoneFallback()
+            return
+        }
+        val projection = mediaProjection
+        if (projection == null) {
+            startMicrophoneFallback()
+            return
+        }
         try {
             val config = android.media.AudioPlaybackCaptureConfiguration.Builder(projection)
                 .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
@@ -173,35 +181,78 @@ class MainActivity : Activity() {
                 .setAudioPlaybackCaptureConfig(config).build()
             if (recorder.state != AudioRecord.STATE_INITIALIZED) {
                 recorder.release()
-                sendNativeState(false, "System-Audio konnte nicht initialisiert werden.")
+                startMicrophoneFallback()
+                return
+            }
+            recorder.startRecording()
+            if (recorder.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
+                recorder.release()
+                startMicrophoneFallback()
                 return
             }
             audioRecord = recorder
-            recorder.startRecording()
-            captureRunning = true
-            captureThread = Thread {
-                val samples = ShortArray(fftSize)
-                while (captureRunning) {
-                    var offset = 0
-                    while (offset < samples.size && captureRunning) {
-                        val count = recorder.read(samples, offset, samples.size - offset)
-                        if (count > 0) offset += count else break
-                    }
-                    if (offset == samples.size && captureRunning) {
-                        val v = calculateBands(samples)
-                        mainHandler.post {
-                            if (captureRunning) webView.evaluateJavascript(
-                                "window.nativeAudio && window.nativeAudio(${v[0]},${v[1]},${v[2]});", null
-                            )
-                        }
-                    }
-                }
-            }.apply { name = "BeamerAudioCapture"; start() }
-            sendNativeState(true, "")
+            startCaptureReader(recorder)
+            sendNativeState(true, "Systemaudio aktiv.")
         } catch (_: Exception) {
-            stopSystemAudio()
-            sendNativeState(false, "System-Audio konnte nicht gestartet werden.")
+            startMicrophoneFallback()
         }
+    }
+
+    // Fallback: Mikrofon direkt über Android aufnehmen, nicht über getUserMedia in der WebView.
+    private fun startMicrophoneFallback() {
+        try {
+            try { mediaProjection?.stop() } catch (_: Exception) {}
+            mediaProjection = null
+            val format = AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setSampleRate(sampleRate).setChannelMask(AudioFormat.CHANNEL_IN_MONO).build()
+            val minBuffer = AudioRecord.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+                .coerceAtLeast(fftSize * 2)
+            val recorder = AudioRecord.Builder()
+                .setAudioSource(MediaRecorder.AudioSource.MIC)
+                .setAudioFormat(format)
+                .setBufferSizeInBytes(minBuffer * 2)
+                .build()
+            if (recorder.state != AudioRecord.STATE_INITIALIZED) {
+                recorder.release()
+                sendNativeState(false, "Systemaudio und Mikrofon konnten nicht gestartet werden.")
+                return
+            }
+            recorder.startRecording()
+            if (recorder.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
+                recorder.release()
+                sendNativeState(false, "Das Android-Mikrofon konnte nicht gestartet werden.")
+                return
+            }
+            audioRecord = recorder
+            startCaptureReader(recorder)
+            sendNativeState(true, "Systemaudio ist nicht verfügbar. Mikrofon aktiv – Musik über den Lautsprecher erfassen.")
+        } catch (_: Exception) {
+            sendNativeState(false, "Mikrofon konnte nicht gestartet werden. Bitte prüfe die Android-Mikrofonberechtigung.")
+        }
+    }
+
+    private fun startCaptureReader(recorder: AudioRecord) {
+        captureRunning = true
+        captureThread = Thread {
+            val samples = ShortArray(fftSize)
+            while (captureRunning) {
+                var offset = 0
+                while (offset < samples.size && captureRunning) {
+                    val count = recorder.read(samples, offset, samples.size - offset)
+                    if (count > 0) offset += count else break
+                }
+                if (offset == samples.size && captureRunning) {
+                    val v = calculateBands(samples)
+                    mainHandler.post {
+                        if (captureRunning) webView.evaluateJavascript(
+                            "window.nativeAudio && window.nativeAudio(${v[0]},${v[1]},${v[2]});", null
+                        )
+                    }
+                } else if (captureRunning) {
+                    break
+                }
+            }
+        }.apply { name = "BeamerAudioCapture"; start() }
     }
 
     private fun calculateBands(samples: ShortArray): DoubleArray {
