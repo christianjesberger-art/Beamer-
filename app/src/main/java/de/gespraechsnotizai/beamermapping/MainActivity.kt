@@ -42,6 +42,7 @@ class MainActivity : Activity() {
     private val REQUEST_CAPTURE = 4101
     private val REQUEST_FILE = 4102
     private val REQUEST_AUDIO_PERMISSION = 4103
+    private var pendingAudioMode = "system"
     private val sampleRate = 44100
     private val fftSize = 512
 
@@ -113,11 +114,21 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun startSystemAudio() {
             mainHandler.post {
+                pendingAudioMode = "system"
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
                     sendNativeState(false, "System-Audio benötigt Android 10 oder neuer.")
                 } else if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                     requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_AUDIO_PERMISSION)
                 } else requestProjectionPermission()
+            }
+        }
+        @JavascriptInterface
+        fun startMicrophoneAudio() {
+            mainHandler.post {
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    pendingAudioMode = "microphone"
+                    requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_AUDIO_PERMISSION)
+                } else startMicrophoneCapture()
             }
         }
         @JavascriptInterface
@@ -133,8 +144,9 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQUEST_AUDIO_PERMISSION) {
-            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) requestProjectionPermission()
-            else sendNativeState(false, "Audio-Berechtigung wurde nicht erteilt.")
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                if (pendingAudioMode == "microphone") startMicrophoneCapture() else requestProjectionPermission()
+            } else sendNativeState(false, "Audio-Berechtigung wurde nicht erteilt.")
         }
     }
 
@@ -157,14 +169,15 @@ class MainActivity : Activity() {
         }
     }
 
+    // Systemton ist der Standard. Bei einem Fehler wird NICHT automatisch das Mikrofon aktiviert.
     private fun startPlaybackCapture() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            startMicrophoneFallback()
+            sendNativeState(false, "System-Audio benötigt Android 10 oder neuer. Mikrofon kann separat gewählt werden.")
             return
         }
         val projection = mediaProjection
         if (projection == null) {
-            startMicrophoneFallback()
+            sendNativeState(false, "System-Audio-Freigabe fehlt. Bitte erneut starten.")
             return
         }
         try {
@@ -181,28 +194,27 @@ class MainActivity : Activity() {
                 .setAudioPlaybackCaptureConfig(config).build()
             if (recorder.state != AudioRecord.STATE_INITIALIZED) {
                 recorder.release()
-                startMicrophoneFallback()
+                sendNativeState(false, "Systemton konnte nicht gestartet werden. Die Musik-App erlaubt möglicherweise keine Audioaufnahme.")
                 return
             }
             recorder.startRecording()
             if (recorder.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
                 recorder.release()
-                startMicrophoneFallback()
+                sendNativeState(false, "Systemton konnte nicht gestartet werden. Prüfe, ob die Musik-App Audioaufnahme erlaubt.")
                 return
             }
             audioRecord = recorder
             startCaptureReader(recorder)
-            sendNativeState(true, "Systemaudio aktiv.")
+            sendNativeState(true, "Systemton wird direkt vom Android-Gerät erfasst.")
         } catch (_: Exception) {
-            startMicrophoneFallback()
+            sendNativeState(false, "Systemton konnte nicht abgegriffen werden. Manche Musik-Apps blockieren die Audioaufnahme.")
         }
     }
 
-    // Fallback: Mikrofon direkt über Android aufnehmen, nicht über getUserMedia in der WebView.
-    private fun startMicrophoneFallback() {
+    // Nur nach bewusstem Antippen der separaten Mikrofon-Schaltfläche.
+    private fun startMicrophoneCapture() {
+        stopSystemAudio()
         try {
-            try { mediaProjection?.stop() } catch (_: Exception) {}
-            mediaProjection = null
             val format = AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                 .setSampleRate(sampleRate).setChannelMask(AudioFormat.CHANNEL_IN_MONO).build()
             val minBuffer = AudioRecord.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -214,20 +226,20 @@ class MainActivity : Activity() {
                 .build()
             if (recorder.state != AudioRecord.STATE_INITIALIZED) {
                 recorder.release()
-                sendNativeState(false, "Systemaudio und Mikrofon konnten nicht gestartet werden.")
+                sendNativeState(false, "Das Mikrofon konnte nicht gestartet werden.")
                 return
             }
             recorder.startRecording()
             if (recorder.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
                 recorder.release()
-                sendNativeState(false, "Das Android-Mikrofon konnte nicht gestartet werden.")
+                sendNativeState(false, "Das Mikrofon konnte nicht gestartet werden.")
                 return
             }
             audioRecord = recorder
             startCaptureReader(recorder)
-            sendNativeState(true, "Systemaudio ist nicht verfügbar. Mikrofon aktiv – Musik über den Lautsprecher erfassen.")
+            sendNativeState(true, "Mikrofon aktiv (manuell ausgewählt).")
         } catch (_: Exception) {
-            sendNativeState(false, "Mikrofon konnte nicht gestartet werden. Bitte prüfe die Android-Mikrofonberechtigung.")
+            sendNativeState(false, "Mikrofon konnte nicht gestartet werden. Bitte Berechtigung prüfen.")
         }
     }
 
