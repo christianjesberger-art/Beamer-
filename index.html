@@ -37,7 +37,7 @@ input{font:inherit;font-size:14px;color:var(--text);background:#0e0f12;border:1p
   <div class="row">
     <button id="edit" class="on">Eckpunkte bearbeiten</button>
     <button id="reset">Zurücksetzen</button><button id="rv">Ansicht zurücksetzen</button>
-    <button id="mic">Musik: Aus</button><button id="qual">Qualität: Normal</button><button id="load">Datei laden</button><input type="file" id="file" accept="image/*,video/*" hidden>
+    <button id="mic">Musik: Systemton</button><button id="micSource" hidden>Mikrofon (optional)</button><button id="qual">Qualität: Normal</button><button id="load">Datei laden</button><input type="file" id="file" accept="image/*,video/*" hidden>
     <button id="full">Vollbild</button>
     <button id="hide">Menü ausblenden</button>
   </div>
@@ -618,7 +618,9 @@ function drawTxt(s){
 let au=[0,0,0,0],tm=0,lastMs=0,actx=null,ana=null,fbuf=null,mx=[.05,.05,.05],bavg=0,lastBeat=0,micOn=false;
 let nat=[0,0,0],natOn=false,forceMic=false;
 window.nativeAudio=(b,m,hh2)=>{nat=[b,m,hh2]};
-window.nativeState=(on,msg)=>{natOn=on;if(!on&&msg)forceMic=true;const b=document.getElementById("mic");b.textContent=on?(msg&&msg.includes("Mikrofon")?"Musik: Mikrofon":"Musik: System"):"Musik: Aus";b.classList.toggle("on",on);if(msg)document.querySelector("#ui p").textContent=msg+(on?"":" Tippe erneut, um die Audioaufnahme erneut zu starten.")};
+window.nativeState=(on,msg)=>{natOn=on;const b=document.getElementById("mic");b.textContent=on?(msg&&msg.includes("Mikrofon")?"Musik: Mikrofon":"Musik: Systemton"):"Musik: Systemton";b.classList.toggle("on",on);if(msg)document.querySelector("#ui p").textContent=msg+(on?"":" Tippe erneut, um Systemton erneut zu starten.")};
+if(window.Android)document.getElementById("micSource").hidden=false;
+document.getElementById("micSource").onclick=()=>{if(window.Android)Android.startMicrophoneAudio()};
 async function micToggle(btn){
  if(window.Android){
   if(natOn){natOn=false;Android.stopAudio();btn.textContent="Musik: Aus";btn.classList.remove("on");nat=[0,0,0];return}
