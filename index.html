@@ -616,7 +616,14 @@ function drawTxt(s){
  tcx.shadowBlur=0;
 }
 let au=[0,0,0,0],tm=0,lastMs=0,actx=null,ana=null,fbuf=null,mx=[.05,.05,.05],bavg=0,lastBeat=0,micOn=false;
+let nat=[0,0,0],natOn=false,forceMic=false;
+window.nativeAudio=(b,m,hh2)=>{nat=[b,m,hh2]};
+window.nativeState=(on,msg)=>{natOn=on;if(!on&&msg)forceMic=true;const b=document.getElementById("mic");b.textContent=on?"Musik: System":"Musik: Aus";b.classList.toggle("on",on);if(msg)document.querySelector("#ui p").textContent=msg+(on?"":" Tippe erneut, um das Mikrofon zu nutzen.")};
 async function micToggle(btn){
+ if(window.Android&&!forceMic){
+  if(natOn){natOn=false;Android.stopAudio();btn.textContent="Musik: Aus";btn.classList.remove("on");nat=[0,0,0];return}
+  Android.startSystemAudio();return;
+ }
  if(micOn){micOn=false;btn.textContent="Musik: Aus";btn.classList.remove("on");au=[0,0,0,0];return}
  try{
   const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
@@ -753,10 +760,13 @@ let last=0;
 let lv=[0,0,0,0],bt=[0,0,0,0],bav=[0,0,0],lbt=[0,0,0],gdt=0;
 function audioStep2(ms){
  const dt=Math.min(.1,Math.max(0,(ms-lastMs)/1000));lastMs=ms;gdt=dt;
- if(micOn&&ana){
-  ana.getByteFrequencyData(fbuf);
-  const avg=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=fbuf[i];return s/(b-a)/255};
-  const v=[avg(1,6),avg(6,40),avg(40,120)];
+ if(natOn||(micOn&&ana)){
+  let v;
+  if(natOn){v=nat}else{
+   ana.getByteFrequencyData(fbuf);
+   const avg=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=fbuf[i];return s/(b-a)/255};
+   v=[avg(1,6),avg(6,40),avg(40,120)];
+  }
   for(let i=0;i<3;i++){
    mx[i]=Math.max(mx[i]*.995,v[i],.04);lv[i]=Math.min(1,v[i]/mx[i]);
    bav[i]=bav[i]*.95+v[i]*.05;
