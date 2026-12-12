@@ -6,9 +6,13 @@ on:
     paths:
       - "index.html"
       - "app/**"
+      - "settings.gradle.kts"
       - "**/*.gradle.kts"
       - "gradle.properties"
       - ".github/workflows/android.yml"
+concurrency:
+  group: android-app-start-build
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
