@@ -69,8 +69,25 @@ class MainActivity : Activity() {
                 fileCallback = callback
                 val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
+                    // Der WebView meldet Audio als eigenen Dateityp. Alle benötigten
+                    // MIME-Gruppen müssen auch dem nativen Android-Picker bekannt sein.
                     type = "*/*"
-                    putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "video/*"))
+                    putExtra(
+                        Intent.EXTRA_MIME_TYPES,
+                        arrayOf(
+                            "audio/*",
+                            "audio/mpeg",
+                            "audio/mp4",
+                            "audio/aac",
+                            "audio/wav",
+                            "audio/x-wav",
+                            "audio/ogg",
+                            "audio/flac",
+                            "image/*",
+                            "video/*",
+                            "application/pdf"
+                        )
+                    )
                 }
                 startActivityForResult(intent, REQUEST_FILE)
                 return true
