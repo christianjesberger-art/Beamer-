@@ -81,7 +81,7 @@ input{font:inherit;font-size:13px;color:var(--text);background:#0d1118;border:1p
     <div class="row" id="fxFilters"></div>
     <div class="row" id="fx"></div>
     <div class="row" id="trow" hidden><input id="ptxt" placeholder="Text, mit | für neue Zeile" maxlength="60"></div>
-    <div class="section-title" style="margin-top:10px">ISF Shader-Bibliothek</div><div class="row"><button id="isfImport">＋ Datei importieren (.fs)</button><input type="file" id="isfFile" accept=".fs,.frag,.glsl,.txt,text/plain" hidden><button id="isfClear">Standard-Effekt</button></div><div class="row" id="isfList"></div><div class="row"><button id="isfSettingsToggle" type="button">⚙ Shader-Einstellungen</button></div><div id="isfSettings" hidden><div class="section-title">Allgemeine Einstellungen</div><div class="setting-row" id="isfSpeedRow"><label for="isfSpeed">Geschwindigkeit <output id="isfSpeedOut">1,0×</output></label><input id="isfSpeed" type="range" min="0.1" max="3" step="0.1" value="1"></div><div class="setting-row" id="isfScaleRow"><label for="isfScale">Skalierung <output id="isfScaleOut">1,0×</output></label><input id="isfScale" type="range" min="0.25" max="3" step="0.05" value="1"></div><div class="setting-row" id="isfTintRow"><label for="isfTint">Farbton</label><input id="isfTint" type="color" value="#ffffff"></div><div class="section-title">Shader-spezifische Regler</div><div id="isfCustomSettings"></div><p id="isfNoCustom">Dieser Shader bietet keine eigenen Regler. Geschwindigkeit, Skalierung und Farbton funktionieren trotzdem.</p></div><div class="section-title" style="margin-top:12px">Online-Shaderbibliotheken</div><div id="isfOnlineTools"><select id="isfOnlineSource" aria-label="Shader-Bibliothek"><option value="sophia">Sophia Digital Art · ISF</option><option value="audio">Audio Shader Studio · Musikreaktiv</option><option value="tjar">Tjardo · Audio Reactive Shaders</option></select><button id="isfOnlineLoad">Shader anzeigen</button><input id="isfOnlineSearch" placeholder="Shader suchen …" autocomplete="off"></div><div id="isfOnlineList"></div><p id="isfOnlineStatus">Die Online-Sammlung wird erst auf Wunsch geladen. Antippen lädt und prüft einen Shader; kompatible Shader werden danach lokal gespeichert.</p><p>Quellen: <a href="https://github.com/sophiadigitalart/ShadersLibrary" target="_blank" rel="noopener" style="color:var(--cyan)">Sophia Digital Art · AGPL-3.0</a> und <a href="https://github.com/sandner-art/Audio-Shader-Studio" target="_blank" rel="noopener" style="color:var(--cyan)">Audio Shader Studio · MIT</a>. Die Audio-Shader werden für unsere WebGL-1-Engine angepasst. <a href="https://github.com/christianjesberger-art/Beamer-/blob/android-app-start/THIRD_PARTY_LICENSES/Audio-Shader-Studio-MIT.txt" target="_blank" rel="noopener" style="color:var(--cyan)">MIT-Lizenztext</a>. Bitte einzelne Drittanbieter-Assets und abgeleitete Inhalte separat prüfen.</p><p>Effekt antippen, um ihn auf der ausgewählten Fläche zu aktivieren.</p>
+    <div class="section-title" style="margin-top:10px">ISF Shader-Bibliothek</div><div class="row"><button id="isfImport">＋ Datei importieren (.fs)</button><input type="file" id="isfFile" accept=".fs,.frag,.glsl,.txt,text/plain" hidden><button id="isfClear">Standard-Effekt</button></div><div class="row" id="isfList"></div><div class="row"><button id="isfSettingsToggle" type="button">⚙ Shader-Einstellungen</button></div><div id="isfSettings" hidden><div class="section-title">Allgemeine Einstellungen</div><div class="setting-row" id="isfSpeedRow"><label for="isfSpeed">Geschwindigkeit <output id="isfSpeedOut">1,0×</output></label><input id="isfSpeed" type="range" min="0.1" max="3" step="0.1" value="1"></div><div class="setting-row" id="isfScaleRow"><label for="isfScale">Skalierung <output id="isfScaleOut">1,0×</output></label><input id="isfScale" type="range" min="0.25" max="3" step="0.05" value="1"></div><div class="setting-row" id="isfTintRow"><label for="isfTint">Farbton</label><input id="isfTint" type="color" value="#ffffff"></div><div class="section-title">Shader-spezifische Regler</div><div id="isfCustomSettings"></div><p id="isfNoCustom">Dieser Shader bietet keine eigenen Regler. Geschwindigkeit, Skalierung und Farbton funktionieren trotzdem.</p></div><div class="section-title" style="margin-top:12px">Online-Shaderbibliotheken</div><div id="isfOnlineTools"><select id="isfOnlineSource" aria-label="Shader-Bibliothek"><option value="sophia">Sophia Digital Art · ISF</option><option value="audio">Audio Shader Studio · Musikreaktiv</option><option value="tjar">Tjardo · Audio Reactive Shaders</option><option value="prism">PRISM Lite · Medien-Effekte</option></select><button id="isfOnlineLoad">Shader anzeigen</button><input id="isfOnlineSearch" placeholder="Shader suchen …" autocomplete="off"></div><div id="isfOnlineList"></div><p id="isfOnlineStatus">Die Online-Sammlung wird erst auf Wunsch geladen. Antippen lädt und prüft einen Shader; kompatible Shader werden danach lokal gespeichert.</p><p>Quellen: <a href="https://github.com/sophiadigitalart/ShadersLibrary" target="_blank" rel="noopener" style="color:var(--cyan)">Sophia Digital Art · AGPL-3.0</a> und <a href="https://github.com/sandner-art/Audio-Shader-Studio" target="_blank" rel="noopener" style="color:var(--cyan)">Audio Shader Studio · MIT</a>. Die Audio-Shader werden für unsere WebGL-1-Engine angepasst. <a href="https://github.com/christianjesberger-art/Beamer-/blob/android-app-start/THIRD_PARTY_LICENSES/Audio-Shader-Studio-MIT.txt" target="_blank" rel="noopener" style="color:var(--cyan)">MIT-Lizenztext</a>. Bitte einzelne Drittanbieter-Assets und abgeleitete Inhalte separat prüfen.</p><p>Effekt antippen, um ihn auf der ausgewählten Fläche zu aktivieren.</p>
   </section>
   <section class="panel" data-panel="audio" hidden>
     <div class="section-title">Musikreaktion</div>
@@ -1254,6 +1254,55 @@ const AUDIO_SHADER_RAW="https://raw.githubusercontent.com/sandner-art/Audio-Shad
 const AUDIO_SHADER_REPO="https://github.com/sandner-art/Audio-Shader-Studio";
 const TJAR_SHADER_RAW="https://raw.githubusercontent.com/TjardoOrtan/audio-reactive-shaders/master/";
 const TJAR_SHADER_REPO="https://github.com/TjardoOrtan/audio-reactive-shaders";
+const PRISM_SHADER_RAW="https://raw.githubusercontent.com/mariobilly/prism-lite/main/";
+const PRISM_SHADER_REPO="https://github.com/mariobilly/prism-lite";
+const PRISM_LITE_CATALOG=[
+ {name:"Color Adjust",path:"src/effects/colorAdjust.ts",tags:"Farbe Belichtung Kontrast Sättigung"},
+ {name:"Gradient Map",path:"src/effects/gradientMap.ts",tags:"Farbverlauf Palette Colorize"},
+ {name:"Hue Cycle",path:"src/effects/hueCycle.ts",tags:"Regenbogen Farbwechsel"},
+ {name:"Noise Displace",path:"src/effects/noiseDisplace.ts",tags:"Verzerrung Flüssig Noise"},
+ {name:"Ripple",path:"src/effects/ripple.ts",tags:"Wasser Wellen Verzerrung"},
+ {name:"Kaleidoscope",path:"src/effects/kaleidoscope.ts",tags:"Kaleidoskop Spiegel Mandala"},
+ {name:"Swirl",path:"src/effects/swirl.ts",tags:"Wirbel Strudel Verzerrung"},
+ {name:"Lens Warp",path:"src/effects/lensWarp.ts",tags:"Fisheye Linse Verzerrung"},
+ {name:"Pixelate",path:"src/effects/pixelate.ts",tags:"Pixel Retro 8bit"},
+ {name:"Posterize",path:"src/effects/posterize.ts",tags:"Poster Farben Comic"},
+ {name:"RGB Split",path:"src/effects/rgbSplit.ts",tags:"Chromatic Aberration Glitch"},
+ {name:"Film Grain",path:"src/effects/filmGrain.ts",tags:"Film Korn Vintage"},
+ {name:"Mirror / Tile",path:"src/effects/mirrorTile.ts",tags:"Spiegel Kacheln Muster"},
+ {name:"Tunnel",path:"src/effects/tunnel.ts",tags:"Tunnel Wurmloch Psychedelic"},
+ {name:"Glitch Blocks",path:"src/effects/glitch.ts",tags:"Glitch Digital VHS"},
+ {name:"Crystallize",path:"src/effects/crystallize.ts",tags:"Kristall Glas Voronoi"},
+ {name:"Zoom Blur",path:"src/effects/zoomBlur.ts",tags:"Zoom Blur Bewegung"},
+ {name:"CRT Screen",path:"src/effects/crt.ts",tags:"CRT Scanlines Retro"},
+ {name:"Beat Strobe",path:"src/effects/strobe.ts",tags:"Beat Blitz Stroboskop"},
+ {name:"Light Leaks",path:"src/effects/lightLeaks.ts",tags:"Licht Film Glow"}
+];
+const PRISM_LITE_HEADER=`
+uniform sampler2D uInput;
+uniform vec2 uResolution;
+uniform float uTime;
+uniform float uSeed;
+uniform float uLow;
+uniform float uMid;
+uniform float uHigh;
+uniform float uEnergy;
+uniform float uBeat;
+uniform float uFlow;
+#define vUv APP_UV
+const float PI=3.14159265359;
+const float TAU=6.28318530718;
+float hash12(vec2 p){vec3 p3=fract(vec3(p.xyx)*0.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+vec2 hash22(vec2 p){vec3 p3=fract(vec3(p.xyx)*vec3(0.1031,0.1030,0.0973));p3+=dot(p3,p3.yzx+33.33);return fract((p3.xx+p3.yz)*p3.zy);}
+float gnoise(vec2 p){vec2 i=floor(p);vec2 f=fract(p);vec2 u=f*f*(3.0-2.0*f);float a=dot(hash22(i)*2.0-1.0,f);float b=dot(hash22(i+vec2(1.0,0.0))*2.0-1.0,f-vec2(1.0,0.0));float c=dot(hash22(i+vec2(0.0,1.0))*2.0-1.0,f-vec2(0.0,1.0));float d=dot(hash22(i+vec2(1.0,1.0))*2.0-1.0,f-vec2(1.0,1.0));return mix(mix(a,b,u.x),mix(c,d,u.x),u.y)*1.4;}
+float fbm(vec2 p){float s=0.0;float a=0.5;for(int i=0;i<5;i++){s+=a*gnoise(p);p=p*2.03+vec2(1.7,9.2);a*=0.5;}return s;}
+float luma(vec3 c){return dot(c,vec3(0.2126,0.7152,0.0722));}
+vec3 rgb2hsv(vec3 c){vec4 K=vec4(0.0,-1.0/3.0,2.0/3.0,-1.0);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);float e=1.0e-10;return vec3(abs(q.z+(q.w-q.y)/(6.0*d+e)),d/(q.x+e),q.x);}
+vec3 hsv2rgb(vec3 c){vec3 p=abs(fract(c.xxx+vec3(1.0,2.0/3.0,1.0/3.0))*6.0-3.0);return c.z*mix(vec3(1.0),clamp(p-1.0,0.0,1.0),c.y);}
+vec2 mirrorUv(vec2 uv){return 1.0-abs(mod(uv,2.0)-1.0);}
+vec2 aspect(){return vec2(uResolution.x/uResolution.y,1.0);}
+mat2 rot2(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+`;
 const TJAR_SHADER_CATALOG=[
  {name:"Abyssal Fractals",path:"src/shaders/scenes/abyssalFractals.js",tags:"Fraktal Abgrund Bass Mitten Höhen"},
  {name:"Matrix Rain",path:"src/shaders/scenes/audioMatrix.js",tags:"Matrix Regen Digital Mitten Höhen"},
@@ -1306,7 +1355,7 @@ function renderOnlineIsf(){
   const card=document.createElement("div");card.className="shader-card";
   if(entry.gif){const img=document.createElement("img");img.loading="lazy";img.alt="Vorschau "+entry.name;img.src=(entry.source==="audio"?AUDIO_SHADER_RAW:ISF_ONLINE_RAW)+encodeURIComponent(entry.gif).replace(/%2F/g,"/");card.appendChild(img)}
   const b=document.createElement("button");b.type="button";b.textContent="＋ "+entry.name;b.title="Shader herunterladen, prüfen und aktivieren";b.onclick=()=>installOnlineIsf(entry,card,b);card.appendChild(b);
-  const small=document.createElement("small");small.textContent=entry.source==="audio"?"Audio-reaktiv · Bass · Höhen · Beat":entry.source==="tjar"?"Audio-reaktiv · GLSL · Bass · Mitten · Höhen":"ISF · Vorschau";card.appendChild(small);
+  const small=document.createElement("small");small.textContent=entry.source==="audio"?"Audio-reaktiv · Bass · Höhen · Beat":entry.source==="tjar"?"Audio-reaktiv · GLSL · Bass · Mitten · Höhen":entry.source==="prism"?"Medien-Effekt · Audio-Regler":"ISF · Vorschau";card.appendChild(small);
   const source=document.createElement("a");source.href=entry.repoUrl;source.target="_blank";source.rel="noopener";source.textContent="Quelle / Lizenz";source.style.cssText="display:block;padding:0 8px 8px;font-size:10px;color:var(--cyan)";card.appendChild(source);box.appendChild(card);
  }
  if(!entries.length){const p=document.createElement("p");p.textContent=q?"Keine passenden Shader gefunden.":"Keine Shader geladen.";box.appendChild(p)}
@@ -1323,6 +1372,10 @@ async function loadOnlineIsf(){
    onlineIsfEntries=TJAR_SHADER_CATALOG.map(x=>({...x,source:"tjar",repoUrl:TJAR_SHADER_REPO+"/blob/master/"+x.path}));
    renderOnlineIsf();status.textContent=onlineIsfEntries.length+" audio-reaktive GLSL-Szenen gefunden. Jede wird beim Laden für die Projektionsfläche angepasst und geprüft.";return;
   }
+  if(source==="prism"){
+   onlineIsfEntries=PRISM_LITE_CATALOG.map(x=>({...x,source:"prism",repoUrl:PRISM_SHADER_REPO+"/blob/main/"+x.path}));
+   renderOnlineIsf();status.textContent=onlineIsfEntries.length+" einzelne Medien-Effekte gefunden. Jeder Effekt wird beim Laden mit den lokalen Projektionsmedien verbunden und geprüft.";return;
+  }
   const response=await fetch(ISF_ONLINE_API,{cache:"no-store"});
   if(!response.ok)throw new Error("GitHub antwortet mit HTTP "+response.status);
   const data=await response.json(),files=(data.tree||[]).filter(x=>x.type==="blob"&&/\.fs$/i.test(x.path)&&x.size<=512*1024);
@@ -1335,7 +1388,7 @@ async function loadOnlineIsf(){
 async function installOnlineIsf(entry,card,button){
  const status=document.getElementById("isfOnlineStatus");card.classList.add("loading");button.disabled=true;button.textContent="Lade und prüfe …";
  try{
-  const rawBase=entry.source==="audio"?AUDIO_SHADER_RAW:entry.source==="tjar"?TJAR_SHADER_RAW:ISF_ONLINE_RAW;
+  const rawBase=entry.source==="audio"?AUDIO_SHADER_RAW:entry.source==="tjar"?TJAR_SHADER_RAW:entry.source==="prism"?PRISM_SHADER_RAW:ISF_ONLINE_RAW;
   const rawUrl=rawBase+entry.path.split("/").map(encodeURIComponent).join("/");
   const response=await fetch(rawUrl,{cache:"force-cache"});
   if(!response.ok)throw new Error("Shader-Datei nicht erreichbar (HTTP "+response.status+").");
@@ -1357,10 +1410,26 @@ async function installOnlineIsf(entry,card,button){
    raw=raw.replace(/^\s*varying\s+vec2\s+vUv\s*;/m,"#define vUv APP_UV");
    raw=raw.replace(/\btexture\s*\(/g,"texture2D(");
   }
-  const parsed=parseIsf(raw,entry.name+((entry.source==="audio"||entry.source==="tjar")?".glsl":".fs")),test=makeProgram(parsed.vs,parsed.fs);
+  else if(entry.source==="prism"){
+   const shaderMatch=raw.match(/shader:\s*(?:\/\*\s*glsl\s*\*\/\s*)?`([\s\S]*?)`\s*,/);
+   if(!shaderMatch)throw new Error("Kein einzelner GLSL-Effekt gefunden.");
+   const paramsMatch=raw.match(/params:\s*\[([\s\S]*?)\],\s*shader:/);
+   const inputs=[];
+   if(paramsMatch){
+    const re=/\{\s*key:\s*'([^']+)'\s*,\s*label:\s*'([^']+)'\s*,\s*min:\s*(-?[0-9.]+)\s*,\s*max:\s*(-?[0-9.]+)\s*,\s*default:\s*(-?[0-9.]+)\s*,\s*step:\s*([0-9.]+)/g;
+    let m;while((m=re.exec(paramsMatch[1]))!==null){const step=Number(m[6]);inputs.push({NAME:"u_"+m[1],LABEL:m[2],TYPE:step>=1?"LONG":"FLOAT",DEFAULT:Number(m[5]),MIN:Number(m[3]),MAX:Number(m[4]),STEP:step})}
+   }
+   raw="/*"+JSON.stringify({INPUTS:inputs})+"*/\\n"+PRISM_LITE_HEADER+"\\n"+shaderMatch[1];
+   raw=raw.replace(/\\bfragColor\\b/g,"gl_FragColor");
+   raw=raw.replace(/\\btexture\\s*\\(/g,"texture2D(");
+   raw=raw.replace(/\\bgl_FragCoord\\.xy\\b/g,"(APP_UV*uResolution)");
+   raw=raw.replace(/\\bgl_FragCoord\\.x\\b/g,"(APP_UV.x*uResolution.x)");
+   raw=raw.replace(/\\bgl_FragCoord\\.y\\b/g,"(APP_UV.y*uResolution.y)");
+  }
+  const parsed=parseIsf(raw,entry.name+((entry.source==="audio"||entry.source==="tjar"||entry.source==="prism")?".glsl":".fs")),test=makeProgram(parsed.vs,parsed.fs);
   gl.deleteProgram(test);
   const id="isf_online_"+entry.name.replace(/[^a-z0-9_-]/gi,"_")+"_"+Date.now().toString(36);
-  const item={...parsed,id,sourceUrl:rawUrl,licenseUrl:entry.repoUrl,library:entry.source==="audio"?"Audio Shader Studio":entry.source==="tjar"?"Tjardo Audio Reactive Shaders":"Sophia Digital Art ShadersLibrary"};
+  const item={...parsed,id,sourceUrl:rawUrl,licenseUrl:entry.repoUrl,library:entry.source==="audio"?"Audio Shader Studio":entry.source==="tjar"?"Tjardo Audio Reactive Shaders":entry.source==="prism"?"PRISM Lite":"Sophia Digital Art ShadersLibrary"};
   await isfStore("readwrite",st=>st.put(item));await refreshIsf();S[sel].isfId=id;S[sel].isfParams={};save();renderFx();renderIsfSettings();
   status.textContent=entry.name+" wurde geladen, geprüft und auf Fläche "+(sel+1)+" aktiviert. Musikreaktion ist integriert.";
   button.textContent="✓ Geladen";button.disabled=false;
