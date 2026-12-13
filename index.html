@@ -1159,12 +1159,12 @@ function parseIsf(raw,name){
  if(meta.PASSES&&meta.PASSES.length>1)throw new Error("Mehrpass-Shader mit "+meta.PASSES.length+" Render-Durchgängen benötigen noch eine eigene Render-Engine.");
  if(/sampler2DRect|texture2DRect/.test(body))throw new Error("Rectangle-Texturen werden nicht unterstützt.");
  let src=body;
- src=src.replace(/^\\s*#version\\s+300\\s+es\\s*$/m,"");
- src=src.replace(/\\blayout\\s*\\([^)]*\\)\\s*/g,"");
- src=src.replace(/\\bin\\s+vec([234])\\s+(?!isf_FragNormCoord)([A-Za-z_]\\w*)\\s*;/g,"varying vec$1 $2;");
- src=src.replace(/\\bin\\s+vec2\\s+isf_FragNormCoord\\s*;/g,"");
- src=src.replace(/\\bout\\s+vec4\\s+([A-Za-z_]\\w*)\\s*;/g,"");
- src=src.replace(/\\bfragColor\\b/g,"gl_FragColor");
+ src=src.replace(/^\s*#version\s+300\s+es\s*$/m,"");
+ src=src.replace(/\blayout\s*\([^)]*\)\s*/g,"");
+ src=src.replace(/\bin\s+vec([234])\s+(?!isf_FragNormCoord)([A-Za-z_]\w*)\s*;/g,"varying vec$1 $2;");
+ src=src.replace(/\bin\s+vec2\s+isf_FragNormCoord\s*;/g,"");
+ src=src.replace(/\bout\s+vec4\s+([A-Za-z_]\w*)\s*;/g,"");
+ src=src.replace(/\bfragColor\b/g,"gl_FragColor");
  src=src.replace(/uniform\\s+(?:float|vec2)\\s+(?:amp|uamp|amp_peak|amp_rms|amp_smooth|amp_low|amp_mid|amp_high|u_audioLevel|u_energyLevel|u_bassLevel|u_midLevel|u_trebleLevel|u_spectralCentroid|u_beatDetected|u_onsetDetected|u_beatCount|u_time|u_resolution)\s*;/g,"");
  src=src.replace(/\btexture\s*\(/g,"texture2D(");
  src=src.replace(/uniform\s+(?:vec3|float)\s+iResolution\s*;/g,"");
