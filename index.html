@@ -915,12 +915,6 @@ resize();renderSurf();renderFx();renderP();renderBand();layout();requestAnimatio
   status.textContent="Szene wurde lokal gespeichert.";
  };
  renderScenes();
- document.getElementById("hide").addEventListener("click",()=>{document.getElementById("ui").hidden=true});
- document.getElementById("full").addEventListener("click",()=>{const e=document.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen||function(){}).call(e)});
- document.addEventListener("dblclick",e=>{
-  if(e.target.closest("button,input"))return;
-  document.getElementById("ui").hidden=!document.getElementById("ui").hidden;
- });
 })();
 
 </script>
