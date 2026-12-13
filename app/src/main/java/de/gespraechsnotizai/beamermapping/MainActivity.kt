@@ -83,6 +83,9 @@ class MainActivity : Activity() {
                             "audio/x-wav",
                             "audio/ogg",
                             "audio/flac",
+                            "text/plain",
+                            "text/x-glsl",
+                            "application/octet-stream",
                             "image/*",
                             "video/*",
                             "application/pdf"
