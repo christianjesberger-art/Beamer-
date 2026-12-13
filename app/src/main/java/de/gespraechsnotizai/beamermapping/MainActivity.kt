@@ -369,8 +369,11 @@ class MainActivity : Activity() {
             sums[band] += sqrt(real[bin] * real[bin] + imag[bin] * imag[bin]) / fftSize
             counts[band]++
         }
+        // Die gemittelte Magnitude pro FFT-Bin war für normale Musiksignale
+        // viel zu klein. Dadurch bekam die Web-Oberfläche kaum verwertbare Pegel.
+        // Die aufsummierte Energie pro Band wird auf die FFT-Größe normiert.
         return DoubleArray(3) { i ->
-            ((if (counts[i] > 0) sums[i] / counts[i] else 0.0) * 22.0).coerceIn(0.0, 1.0)
+            (sums[i] / fftSize * 8.0).coerceIn(0.0, 1.0)
         }
     }
 
