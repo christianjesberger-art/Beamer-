@@ -2,7 +2,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [android-app-start]
+    branches: [android-app-start, studio-upgrade-20261213]
     paths:
       - "index.html"
       - "app/**"
