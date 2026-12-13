@@ -84,7 +84,15 @@ input{font:inherit;font-size:13px;color:var(--text);background:#0d1118;border:1p
       <button id="mic">Musik: Systemton</button>
       <button id="micSource" hidden>Mikrofon (optional)</button>
     </div>
-    <p>Systemton ist die Standardquelle. Das Mikrofon wird nur nach eigener Auswahl aktiviert.</p>
+    <div class="section-title">Musikdatei analysieren</div>
+    <div class="row">
+      <input id="audioFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" hidden>
+      <button id="audioChoose">Musikdatei auswählen</button>
+      <button id="audioPlay" disabled>▶ Abspielen</button>
+      <button id="audioStop" disabled>■ Stopp</button>
+    </div>
+    <p id="audioFileName">MP3, WAV, M4A, AAC, OGG oder FLAC auswählen. Die Musik wird synchron analysiert und steuert die Effekte.</p>
+    <p>Systemton ist die Standard-Livequelle. Mikrofon bleibt optional.</p>
   </section>
   <section class="panel" data-panel="projects" hidden>
     <div class="section-title">Projekt speichern und laden</div>
@@ -673,6 +681,7 @@ function drawTxt(s){
  tcx.shadowBlur=0;
 }
 let au=[0,0,0,0],tm=0,lastMs=0,actx=null,ana=null,fbuf=null,mx=[.05,.05,.05],bavg=0,lastBeat=0,micOn=false;
+let fileAna=null,fileAudioOn=false,fileAudio=null,fileSource=null,fileFreq=null;
 let nat=[0,0,0],natOn=false,forceMic=false;
 let nativeAudioSeen=false;
 window.nativeAudio=(b,m,hh2)=>{
@@ -834,15 +843,79 @@ ptxt.addEventListener("input",()=>{S[sel].text=ptxt.value;save()});
 let QH=false;
 document.getElementById("qual").onclick=e=>{QH=!QH;e.target.textContent="Qualität: "+(QH?"Hoch":"Normal");resize()};
 document.getElementById("mic").onclick=e=>micToggle(e.currentTarget);
+
+// Lokale Musikdatei: Wiedergabe und Frequenzanalyse laufen über denselben AudioContext.
+const audioFileInput=document.getElementById("audioFile");
+const audioChoose=document.getElementById("audioChoose");
+const audioPlay=document.getElementById("audioPlay");
+const audioStop=document.getElementById("audioStop");
+const audioFileName=document.getElementById("audioFileName");
+audioChoose.onclick=()=>audioFileInput.click();
+audioFileInput.onchange=async()=>{
+ const file=audioFileInput.files&&audioFileInput.files[0];
+ if(!file)return;
+ try{
+  if(fileAudio){fileAudio.pause();fileAudio.currentTime=0;fileAudio.src="";fileAudio.load()}
+  fileAudioOn=false;
+  actx=actx||new(window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==="suspended")await actx.resume();
+  fileAudio=new Audio();
+  fileAudio.preload="auto";
+  fileAudio.src=URL.createObjectURL(file);
+  fileSource=actx.createMediaElementSource(fileAudio);
+  fileAna=actx.createAnalyser();
+  fileAna.fftSize=512;
+  fileAna.smoothingTimeConstant=.65;
+  fileFreq=new Uint8Array(fileAna.frequencyBinCount);
+  fileSource.connect(fileAna);
+  fileAna.connect(actx.destination);
+  audioPlay.disabled=false;audioStop.disabled=false;
+  audioPlay.textContent="▶ Abspielen";
+  audioFileName.textContent="Geladen: "+file.name;
+  document.getElementById("status").textContent="Musikdatei bereit. Tippe auf Abspielen.";
+  fileAudio.onended=()=>{
+   fileAudioOn=false;audioPlay.textContent="▶ Abspielen";
+   document.getElementById("status").textContent="Musikdatei beendet.";
+  };
+ }catch(err){
+  fileAudioOn=false;
+  audioFileName.textContent="Datei konnte nicht geladen werden: "+(err&&err.message?err.message:"unbekannter Fehler");
+ }
+ audioFileInput.value="";
+};
+audioPlay.onclick=async()=>{
+ if(!fileAudio)return;
+ try{
+  actx=actx||new(window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==="suspended")await actx.resume();
+  if(fileAudio.paused){
+   if(fileAudio.ended)fileAudio.currentTime=0;
+   await fileAudio.play();
+   fileAudioOn=true;audioPlay.textContent="Ⅱ Pause";
+   document.getElementById("status").textContent="Musik läuft · Bass, Mitten und Höhen werden live analysiert.";
+  }else{
+   fileAudio.pause();fileAudioOn=false;audioPlay.textContent="▶ Weiter";
+   document.getElementById("status").textContent="Musik pausiert.";
+  }
+ }catch(err){document.getElementById("status").textContent="Wiedergabe nicht möglich: "+(err&&err.message?err.message:"Audiofehler")}
+};
+audioStop.onclick=()=>{
+ if(fileAudio){fileAudio.pause();fileAudio.currentTime=0}
+ fileAudioOn=false;audioPlay.textContent="▶ Abspielen";
+ if(fileAna){for(let i=0;i<3;i++){lv[i]=0;bt[i]=0}}
+ document.getElementById("status").textContent="Musikwiedergabe gestoppt.";
+};
 let last=0;
 let lv=[0,0,0,0],bt=[0,0,0,0],bav=[0,0,0],lbt=[0,0,0],gdt=0;
 function audioStep2(ms){
  const dt=Math.min(.1,Math.max(0,(ms-lastMs)/1000));lastMs=ms;gdt=dt;
- if(natOn||(micOn&&ana)){
+ if(natOn||(micOn&&ana)||(fileAudioOn&&fileAna)){
   let v;
   if(natOn){v=nat}else{
-   ana.getByteFrequencyData(fbuf);
-   const avg=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=fbuf[i];return s/(b-a)/255};
+   const analyser=fileAudioOn?fileAna:ana;
+   const data=fileAudioOn?fileFreq:fbuf;
+   analyser.getByteFrequencyData(data);
+   const avg=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=data[i];return s/(b-a)/255};
    v=[avg(1,6),avg(6,40),avg(40,120)];
   }
   for(let i=0;i<3;i++){
