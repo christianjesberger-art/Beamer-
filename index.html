@@ -1351,11 +1351,11 @@ async function installOnlineIsf(entry,card,button){
    raw=raw.replace(/\bgl_FragCoord\.y\b/g,"(APP_UV.y*u_resolution.y)");
   }
   else if(entry.source==="tjar"){
-   const match=raw.match(/export\\s+const\\s+fragmentShader\\s*=\\s*`([\\s\\S]*?)`\\s*;/);
+   const match=raw.match(/export\s+const\s+fragmentShader\s*=\s*`([\s\S]*?)`\s*;/);
    if(!match)throw new Error("Kein Fragment-Shader im Szenenmodul gefunden.");
-   raw=match[1].replace(/^\\s*precision\\s+(?:lowp|mediump|highp)\\s+float\\s*;?/m,"");
-   raw=raw.replace(/^\\s*varying\\s+vec2\\s+vUv\\s*;/m,"#define vUv APP_UV");
-   raw=raw.replace(/\\btexture\\s*\\(/g,"texture2D(");
+   raw=match[1].replace(/^\s*precision\s+(?:lowp|mediump|highp)\s+float\s*;?/m,"");
+   raw=raw.replace(/^\s*varying\s+vec2\s+vUv\s*;/m,"#define vUv APP_UV");
+   raw=raw.replace(/\btexture\s*\(/g,"texture2D(");
   }
   const parsed=parseIsf(raw,entry.name+((entry.source==="audio"||entry.source==="tjar")?".glsl":".fs")),test=makeProgram(parsed.vs,parsed.fs);
   gl.deleteProgram(test);
