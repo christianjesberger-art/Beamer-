@@ -1165,7 +1165,7 @@ function parseIsf(raw,name){
  src=src.replace(/\bin\s+vec2\s+isf_FragNormCoord\s*;/g,"");
  src=src.replace(/\bout\s+vec4\s+([A-Za-z_]\w*)\s*;/g,"");
  src=src.replace(/\bfragColor\b/g,"gl_FragColor");
- src=src.replace(/uniform\\s+(?:float|vec2)\\s+(?:amp|uamp|amp_peak|amp_rms|amp_smooth|amp_low|amp_mid|amp_high|u_audioLevel|u_energyLevel|u_bassLevel|u_midLevel|u_trebleLevel|u_spectralCentroid|u_beatDetected|u_onsetDetected|u_beatCount|u_time|u_resolution)\s*;/g,"");
+ src=src.replace(/uniform\s+(?:float|vec2)\s+(?:amp|uamp|amp_peak|amp_rms|amp_smooth|amp_low|amp_mid|amp_high|u_audioLevel|u_energyLevel|u_bassLevel|u_midLevel|u_trebleLevel|u_spectralCentroid|u_beatDetected|u_onsetDetected|u_beatCount|u_time|u_resolution)\s*;/g,"");
  src=src.replace(/\btexture\s*\(/g,"texture2D(");
  src=src.replace(/uniform\s+(?:vec3|float)\s+iResolution\s*;/g,"");
  src=src.replace(/uniform\s+float\s+iTime\s*;/g,"");
