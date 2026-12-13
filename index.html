@@ -1177,12 +1177,13 @@ function parseIsf(raw,name){
 }
 
 const isfSettings=document.getElementById("isfSettings"),isfCustomSettings=document.getElementById("isfCustomSettings");
-document.getElementById("isfSettingsToggle").onclick=()=>{if(!S[sel].isfId){document.getElementById("status").textContent="Bitte zuerst einen ISF-Shader auswählen.";return}isfSettings.hidden=!isfSettings.hidden;renderIsfSettings()};
+let isfSettingsOpen=false;
+document.getElementById("isfSettingsToggle").onclick=()=>{if(!S[sel].isfId){document.getElementById("status").textContent="Bitte zuerst einen ISF-Shader auswählen.";return}isfSettingsOpen=!isfSettingsOpen;document.getElementById("isfSettingsToggle").textContent=isfSettingsOpen?"⚙ Einstellungen schließen":"⚙ Shader-Einstellungen";renderIsfSettings()};
 function rgbHex(v){const a=Array.isArray(v)?v:[1,1,1];return "#"+a.slice(0,3).map(x=>Math.round(Math.max(0,Math.min(1,Number(x)||0))*255).toString(16).padStart(2,"0")).join("")}
 function hexRgb(v){return [1,3,5].map(i=>parseInt(v.slice(i,i+2),16)/255)}
 function renderIsfSettings(){
  const s=S[sel],item=isfShaders.find(x=>x.id===s.isfId),meta=item&&item.meta||{},inputs=meta.INPUTS||[];
- isfSettings.hidden=!s.isfId;if(!s.isfId)return;s.isfParams=s.isfParams||{};const p=s.isfParams;
+ isfSettings.hidden=!s.isfId||!isfSettingsOpen;if(!s.isfId)return;s.isfParams=s.isfParams||{};const p=s.isfParams;
  const speed=document.getElementById("isfSpeed"),scale=document.getElementById("isfScale"),tint=document.getElementById("isfTint");
  speed.value=p._speed==null?1:p._speed;scale.value=p._scale==null?1:p._scale;tint.value=rgbHex(p._tint||[1,1,1]);
  document.getElementById("isfSpeedOut").textContent=Number(speed.value).toFixed(1).replace(".",",")+"×";
