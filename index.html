@@ -1212,7 +1212,7 @@ function renderIsfSettings(){
  document.getElementById("isfNoCustom").hidden=count>0;
 }
 async function compileIsf(item){if(isfPrograms[item.id])return;const p=makeProgram(item.vs,item.fs);isfPrograms[item.id]={program:p,name:item.name,meta:item.meta||{}}}
-async function refreshIsf(){const row=document.getElementById("isfList");row.innerHTML="";const items=await isfStore("readonly",st=>st.getAll());isfShaders.splice(0,isfShaders.length,...(items||[]));for(const item of isfShaders){try{await compileIsf(item)}catch(e){continue}const b=document.createElement("button");b.textContent=item.name;b.classList.toggle("active",S[sel].isfId===item.id);b.onclick=()=>{S[sel].isfId=item.id;S[sel].isfParams=S[sel].isfParams||{};save();renderFx();refreshIsf();renderIsfSettings();document.getElementById("status").textContent="ISF-Shader aktiv: "+item.name};row.appendChild(b)}}
+async function refreshIsf(){const row=document.getElementById("isfList");row.innerHTML="";const items=await isfStore("readonly",st=>st.getAll());isfShaders.splice(0,isfShaders.length,...(items||[]));for(const item of isfShaders){try{await compileIsf(item)}catch(e){continue}const b=document.createElement("button");b.textContent=item.name;b.classList.toggle("active",S[sel].isfId===item.id);b.onclick=()=>{S[sel].isfId=item.id;S[sel].isfParams=S[sel].isfParams||{};save();renderFx();refreshIsf();renderIsfSettings();document.getElementById("status").textContent="ISF-Shader aktiv: "+item.name};row.appendChild(b)}renderIsfSettings()}
 document.getElementById("isfImport").onclick=()=>document.getElementById("isfFile").click();
 document.getElementById("isfFile").onchange=async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{if(file.size>512*1024)throw new Error("Datei größer als 512 KB.");const parsed=parseIsf(await file.text(),file.name),id="isf_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7),item={...parsed,id},test=makeProgram(item.vs,item.fs);gl.deleteProgram(test);await isfStore("readwrite",st=>st.put(item));await refreshIsf();S[sel].isfId=id;S[sel].isfParams={};save();renderFx();renderIsfSettings();document.getElementById("status").textContent="Shader importiert und aktiviert: "+item.name}catch(err){document.getElementById("status").textContent="Shader nicht importiert: "+(err.message||"Fehler")}e.target.value=""};
 document.getElementById("isfClear").onclick=()=>{S[sel].isfId="";save();renderFx();refreshIsf();renderIsfSettings();document.getElementById("status").textContent="Standard-Effekt aktiviert."};
@@ -1288,7 +1288,7 @@ function renderFxFilters(){
   row.appendChild(b);
  });
 }
-function renderFx(){[...fxRow.children].forEach(x=>{const active=!S[sel].isfId&&Number(x.dataset.effect)===S[sel].k;x.classList.toggle("on",active);x.setAttribute("aria-pressed",String(active))});const e=S[sel].k==29&&!S[sel].isfId;trow.hidden=!e;if(e)ptxt.value=S[sel].text||"";document.getElementById("isfClear").disabled=!S[sel].isfId}
+function renderFx(){[...fxRow.children].forEach(x=>{const active=!S[sel].isfId&&Number(x.dataset.effect)===S[sel].k;x.classList.toggle("on",active);x.setAttribute("aria-pressed",String(active))});const e=S[sel].k==29&&!S[sel].isfId;trow.hidden=!e;if(e)ptxt.value=S[sel].text||"";document.getElementById("isfClear").disabled=!S[sel].isfId;renderIsfSettings()}
 function pick(i){sel=i;renderSurf();renderFx();renderBand();layout();renderIsfSettings()}
 renderFxFilters();renderFxList();renderIsfSettings();
 const eb=document.getElementById("edit");
