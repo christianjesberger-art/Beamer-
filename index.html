@@ -1085,16 +1085,16 @@ function audioStep(ms){
  tm+=dt*(1+au[0]*1.2);
 }
 function frame(ms){
- audioStep2(ms);
+ audioStep2(ms);updateAudioShaderTextures();
  const W=cv.width,Hh=cv.height;
  gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
  S.forEach(s=>{
   const custom=s.isfId&&isfPrograms[s.isfId],activeProgram=custom?custom.program:pr;gl.useProgram(activeProgram);const getU=n=>gl.getUniformLocation(activeProgram,n);const pos=gl.getAttribLocation(activeProgram,"a");gl.bindBuffer(gl.ARRAY_BUFFER,quadBuffer);if(pos>=0){gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0)}if(!custom)gl.uniform2f(U("res"),W,Hh);
-  gl.bindTexture(gl.TEXTURE_2D,s.tx);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,s.tx);
   if(s.vid&&s.k==15&&s.vid.readyState>=2)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s.vid);
   else if(s.k==28||s.k==29){drawTxt(s);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,txc);}
   const r=inv(homography(s.C.map(p=>{const q=toS(p);return[q[0]*W,q[1]*Hh]})));
-  if(custom){const hm=inv(homography(s.C.map(p=>{const q=toS(p);return[q[0]*W,q[1]*Hh]})));const hl=getU("Hi");if(hl)gl.uniformMatrix3fv(hl,false,[hm[0],hm[3],hm[6],hm[1],hm[4],hm[7],hm[2],hm[5],hm[8]]);const loc=getU("RENDERSIZE");if(loc)gl.uniform2f(loc,W,Hh);const params=s.isfParams||{};const tl=getU("TIME");if(tl)gl.uniform1f(tl,s.tm*reactiveNumber(params,"_speed",Number(params._speed)||1,.1,3));const scl=getU("APP_SCALE");if(scl)gl.uniform1f(scl,reactiveNumber(params,"_scale",Number(params._scale)||1,.25,3));const tint=getU("APP_TINT");if(tint){const tc=params._tint||[1,1,1],boost=1+audioMod(params,"_tint");gl.uniform3f(tint,Math.min(1,Number(tc[0])*boost),Math.min(1,Number(tc[1])*boost),Math.min(1,Number(tc[2])*boost))}const dl=getU("TIMEDELTA");if(dl)gl.uniform1f(dl,gdt);const fl=getU("FRAMEINDEX");if(fl)gl.uniform1i(fl,Math.floor(ms/16));const pl=getU("PASSINDEX");if(pl)gl.uniform1i(pl,0);const al=getU("AUDIO");if(al)gl.uniform4f(al,lv[0],lv[1],lv[2],bt[3]);const centroid=Math.max(0,Math.min(1,(lv[0]*.18+lv[1]*.48+lv[2]*.88)/(lv[0]+lv[1]+lv[2]+.001)));const audioUniforms={amp:lv[3],uamp:lv[3],amp_peak:bt[3],amp_rms:lv[3],amp_smooth:lv[3],amp_low:lv[0],amp_mid:lv[1],amp_high:lv[2],u_audioLevel:lv[3],u_energyLevel:lv[3],u_bassLevel:lv[0],u_midLevel:lv[1],u_trebleLevel:lv[2],u_spectralCentroid:centroid,u_beatDetected:bt[3],u_onsetDetected:bt[3],u_beatCount:audioBeatCount};Object.keys(audioUniforms).forEach(name=>{const loc=getU(name);if(loc)gl.uniform1f(loc,audioUniforms[name])});const ut=getU("u_time");if(ut)gl.uniform1f(ut,s.tm*reactiveNumber(params,"_speed",Number(params._speed)||1,.1,3));const ur=getU("u_resolution");if(ur){if(custom.library==="Audio Shader Studio"){const q=s.C.map(p=>{const z=toS(p);return[z[0]*W,z[1]*Hh]}),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),sw=(dist(q[0],q[1])+dist(q[3],q[2]))*.5,sh=(dist(q[0],q[3])+dist(q[1],q[2]))*.5;gl.uniform2f(ur,Math.max(1,sw),Math.max(1,sh))}else gl.uniform2f(ur,W,Hh)}const cam=getU("u_cameraPos");if(cam)gl.uniform3f(cam,0,0,3);(custom.meta.INPUTS||[]).forEach(input=>{const ul=getU(input.NAME);if(!ul)return;const v=params[input.NAME]!==undefined?params[input.NAME]:input.DEFAULT,type=String(input.TYPE||"").toUpperCase();if(type==="FLOAT"||type==="ANGLE"){const min=input.MIN==null?0:Number(input.MIN),max=input.MAX==null?(type==="ANGLE"?6.283:1):Number(input.MAX);gl.uniform1f(ul,reactiveNumber(params,input.NAME,Number(v)||0,min,max))}else if(type==="LONG"){const min=input.MIN==null?0:Number(input.MIN),max=input.MAX==null?1:Number(input.MAX);gl.uniform1i(ul,Math.round(reactiveNumber(params,input.NAME,Number(v)||0,min,max)))}else if(type==="BOOL"){const map=params._react&&params._react[input.NAME];gl.uniform1i(ul,map&&map.source!=="off"?(audioSourceValue(map.source)>.35?1:0):(Number(v)||0))}else if(type==="POINT2D"&&Array.isArray(v))gl.uniform2f(ul,reactiveNumber(params,input.NAME+"_x",Number(v[0])||0,0,1),reactiveNumber(params,input.NAME+"_y",Number(v[1])||0,0,1));else if(type==="COLOR"&&Array.isArray(v)){const boost=1+audioMod(params,input.NAME);gl.uniform4f(ul,Math.min(1,(Number(v[0])||0)*boost),Math.min(1,(Number(v[1])||0)*boost),Math.min(1,(Number(v[2])||0)*boost),Number(v[3]==null?1:v[3]))}})}else gl.uniformMatrix3fv(U("Hi"),false,[r[0],r[3],r[6],r[1],r[4],r[7],r[2],r[5],r[8]]);
+  if(custom){const hm=inv(homography(s.C.map(p=>{const q=toS(p);return[q[0]*W,q[1]*Hh]})));const hl=getU("Hi");if(hl)gl.uniformMatrix3fv(hl,false,[hm[0],hm[3],hm[6],hm[1],hm[4],hm[7],hm[2],hm[5],hm[8]]);const loc=getU("RENDERSIZE");if(loc)gl.uniform2f(loc,W,Hh);const params=s.isfParams||{};const tl=getU("TIME");if(tl)gl.uniform1f(tl,s.tm*reactiveNumber(params,"_speed",Number(params._speed)||1,.1,3));const scl=getU("APP_SCALE");if(scl)gl.uniform1f(scl,reactiveNumber(params,"_scale",Number(params._scale)||1,.25,3));const tint=getU("APP_TINT");if(tint){const tc=params._tint||[1,1,1],boost=1+audioMod(params,"_tint");gl.uniform3f(tint,Math.min(1,Number(tc[0])*boost),Math.min(1,Number(tc[1])*boost),Math.min(1,Number(tc[2])*boost))}const dl=getU("TIMEDELTA");if(dl)gl.uniform1f(dl,gdt);const fl=getU("FRAMEINDEX");if(fl)gl.uniform1i(fl,Math.floor(ms/16));const pl=getU("PASSINDEX");if(pl)gl.uniform1i(pl,0);const al=getU("AUDIO");if(al)gl.uniform4f(al,lv[0],lv[1],lv[2],bt[3]);const centroid=Math.max(0,Math.min(1,(lv[0]*.18+lv[1]*.48+lv[2]*.88)/(lv[0]+lv[1]+lv[2]+.001)));const audioUniforms={amp:lv[3],uamp:lv[3],amp_peak:bt[3],amp_rms:lv[3],amp_smooth:lv[3],amp_low:lv[0],amp_mid:lv[1],amp_high:lv[2],u_audioLevel:lv[3],u_energyLevel:lv[3],u_bassLevel:lv[0],u_midLevel:lv[1],u_trebleLevel:lv[2],u_spectralCentroid:centroid,u_beatDetected:bt[3],u_onsetDetected:bt[3],u_beatCount:audioBeatCount};Object.keys(audioUniforms).forEach(name=>{const loc=getU(name);if(loc)gl.uniform1f(loc,audioUniforms[name])});const ut=getU("u_time");if(ut)gl.uniform1f(ut,s.tm*reactiveNumber(params,"_speed",Number(params._speed)||1,.1,3));const ur=getU("u_resolution");if(ur){if(custom.library==="Audio Shader Studio"){const q=s.C.map(p=>{const z=toS(p);return[z[0]*W,z[1]*Hh]}),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),sw=(dist(q[0],q[1])+dist(q[3],q[2]))*.5,sh=(dist(q[0],q[3])+dist(q[1],q[2]))*.5;gl.uniform2f(ur,Math.max(1,sw),Math.max(1,sh))}else gl.uniform2f(ur,W,Hh)}const cam=getU("u_cameraPos");if(cam)gl.uniform3f(cam,0,0,3);const bg=getU("u_backgroundTexture");if(bg)gl.uniform1i(bg,0);const fq=getU("u_frequencyTexture");if(fq){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,audioFrequencyTexture);gl.uniform1i(fq,1)}const wt=getU("u_timeDomainTexture");if(wt){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,audioTimeTexture);gl.uniform1i(wt,2)}gl.activeTexture(gl.TEXTURE0);(custom.meta.INPUTS||[]).forEach(input=>{const ul=getU(input.NAME);if(!ul)return;const v=params[input.NAME]!==undefined?params[input.NAME]:input.DEFAULT,type=String(input.TYPE||"").toUpperCase();if(type==="FLOAT"||type==="ANGLE"){const min=input.MIN==null?0:Number(input.MIN),max=input.MAX==null?(type==="ANGLE"?6.283:1):Number(input.MAX);gl.uniform1f(ul,reactiveNumber(params,input.NAME,Number(v)||0,min,max))}else if(type==="LONG"){const min=input.MIN==null?0:Number(input.MIN),max=input.MAX==null?1:Number(input.MAX);gl.uniform1i(ul,Math.round(reactiveNumber(params,input.NAME,Number(v)||0,min,max)))}else if(type==="BOOL"){const map=params._react&&params._react[input.NAME];gl.uniform1i(ul,map&&map.source!=="off"?(audioSourceValue(map.source)>.35?1:0):(Number(v)||0))}else if(type==="POINT2D"&&Array.isArray(v))gl.uniform2f(ul,reactiveNumber(params,input.NAME+"_x",Number(v[0])||0,0,1),reactiveNumber(params,input.NAME+"_y",Number(v[1])||0,0,1));else if(type==="COLOR"&&Array.isArray(v)){const boost=1+audioMod(params,input.NAME);gl.uniform4f(ul,Math.min(1,(Number(v[0])||0)*boost),Math.min(1,(Number(v[1])||0)*boost),Math.min(1,(Number(v[2])||0)*boost),Number(v[3]==null?1:v[3]))}})}else gl.uniformMatrix3fv(U("Hi"),false,[r[0],r[3],r[6],r[1],r[4],r[7],r[2],r[5],r[8]]);
   const P2=s.C.map(p=>{const q=toS(p);return[q[0]*W,q[1]*Hh]}),dl=(a,b)=>Math.hypot(P2[a][0]-P2[b][0],P2[a][1]-P2[b][1]);
   if(!custom)gl.uniform1f(U("asp"),Math.min(5,Math.max(.2,((dl(0,1)+dl(3,2))/2)/Math.max(1,(dl(0,3)+dl(1,2))/2))));
   const Lb=s.band==4?0:lv[s.band],Bb=s.band==4?0:bt[s.band];s.tm+=gdt*(1+Lb*1.2);
@@ -1253,10 +1253,30 @@ const ISF_ONLINE_RAW="https://raw.githubusercontent.com/sophiadigitalart/Shaders
 const AUDIO_SHADER_RAW="https://raw.githubusercontent.com/sandner-art/Audio-Shader-Studio/main/";
 const AUDIO_SHADER_REPO="https://github.com/sandner-art/Audio-Shader-Studio";
 const AUDIO_SHADER_CATALOG=[
- {name:"Pulsierende Zellstruktur",path:"shaders/geometric-patterns/pulse.glsl",tags:"Bass Mitten Höhen Beat"},
- {name:"Fließende Klangwolken",path:"shaders/geometric-patterns/fluidic-1.glsl",tags:"Bass Mitten Höhen Beat"},
- {name:"Glyphen-Modulator",path:"shaders/geometric-patterns/glyph-modulator.glsl",tags:"Bass Höhen Beat"},
- {name:"Flüssige Metallkugel",path:"shaders/3d/raymarched-sphere-2.glsl",tags:"Bass Mitten Höhen Beat"}
+ {name:"Pulsierende Zellstruktur",path:"shaders/geometric-patterns/pulse.glsl",tags:"Geometrie Bass Mitten Höhen Beat"},
+ {name:"Fließende Klangwolken",path:"shaders/geometric-patterns/fluidic-1.glsl",tags:"Nebel Wolken Bass Mitten Höhen Beat"},
+ {name:"Glyphen-Modulator",path:"shaders/geometric-patterns/glyph-modulator.glsl",tags:"Geometrie Formen Bass Höhen Beat"},
+ {name:"Glyphen-Modulator V2",path:"shaders/geometric-patterns/glyph-modulator-v2.glsl",tags:"Geometrie Formen Bass Höhen Beat"},
+ {name:"Flüssige Metallkugel",path:"shaders/3d/raymarched-sphere-2.glsl",tags:"3D Metall Kugel Bass Mitten Höhen Beat"},
+ {name:"Plasmawolke",path:"shaders/3d/plasmacloud-1-v2.glsl",tags:"3D Plasma Nebel Bass Höhen Beat"},
+ {name:"Fraktales Cyberspace",path:"shaders/3d/fractal-cyberspace-v2.glsl",tags:"3D Fraktal Tunnel Bass Höhen Beat"},
+ {name:"Kristallhöhle",path:"shaders/3d/cavern-v2.glsl",tags:"3D Kristalle Höhle Bass Höhen Beat"},
+ {name:"Flüssiger Ozean",path:"shaders/3d/ocean-ink-v2.glsl",tags:"3D Wasser Ozean Bass Höhen Beat Frequenz"},
+ {name:"Spektral-Orb",path:"shaders/3d/spectral-orb.glsl",tags:"3D Kugel Spektrum Bass Höhen Beat"},
+ {name:"Omni Audio-Visualizer",path:"shaders/3d/omni-visualizer-v2.glsl",tags:"3D Visualizer Spektrum Bass Höhen Beat"},
+ {name:"Bio-Mechanischer HUD",path:"shaders/geometric-patterns/biogeometry-1.glsl",tags:"HUD Biogeometrie Spektrum Bass Höhen Beat"},
+ {name:"Radialer Spektrograph",path:"shaders/geometric-patterns/spectrograph-radial.glsl",tags:"Spektrum radial Bass Höhen Beat"},
+ {name:"Orange HUD",path:"shaders/geometric-patterns/hud-1.glsl",tags:"HUD Radar Spektrum Oszilloskop"},
+ {name:"Synthwave Grid",path:"shaders/geometric-patterns/synthwave-grid.glsl",tags:"Retro Grid Neon Bass Beat"},
+ {name:"Data-Stream Glitch",path:"shaders/glitches/datastream-1.glsl",tags:"Glitch Datenstrom Spektrum Beat"},
+ {name:"Analog Signal Failure",path:"shaders/glitches/datastream-2.glsl",tags:"Glitch CRT Signal Bass Höhen Beat"},
+ {name:"Noir Inkbleed",path:"shaders/image-effects/noir-inkbleed.glsl",tags:"Bildfilter Noir Tinte Bass Beat"},
+ {name:"Cine-Luxe Projector",path:"shaders/image-effects/cine-v1.glsl",tags:"Bildfilter Film Kino Vintage"},
+ {name:"Cine-Luxe V2",path:"shaders/image-effects/cine-v2.glsl",tags:"Bildfilter Film Kino Vintage Beat"},
+ {name:"CRT Glitch EMP",path:"shaders/image-effects/crt-emp-v2.glsl",tags:"Bildfilter CRT Glitch Beat"},
+ {name:"CRT Ken Burns",path:"shaders/image-effects/crt-kenb-v2.glsl",tags:"Bildfilter CRT Ken Burns"},
+ {name:"Monolith CRT Matrix",path:"shaders/image-effects/crt-matrix-v2.glsl",tags:"Bildfilter CRT Matrix Sci-Fi Beat"},
+ {name:"Wavy Backdrop",path:"shaders/image-effects/wavy-backdrop.glsl",tags:"Bildfilter Wellen Verzerrung Bass Beat"}
 ];
 let onlineIsfEntries=[];
 function renderOnlineIsf(){
@@ -1278,7 +1298,7 @@ async function loadOnlineIsf(){
  try{
   if(source==="audio"){
    onlineIsfEntries=AUDIO_SHADER_CATALOG.map(x=>({...x,source:"audio",repoUrl:AUDIO_SHADER_REPO+"/blob/main/"+x.path}));
-   renderOnlineIsf();status.textContent=onlineIsfEntries.length+" geprüfte Audio-Shader im Katalog. Sie reagieren direkt auf Bass, Mitten, Höhen und Beat.";return;
+   renderOnlineIsf();status.textContent=onlineIsfEntries.length+" Audio-Shader aus allen vier Kategorien gefunden. Beim Antippen werden GLSL-Version, Texturen und Kompatibilität automatisch angepasst und geprüft.";return;
   }
   const response=await fetch(ISF_ONLINE_API,{cache:"no-store"});
   if(!response.ok)throw new Error("GitHub antwortet mit HTTP "+response.status);
@@ -1296,7 +1316,14 @@ async function installOnlineIsf(entry,card,button){
   const response=await fetch(rawUrl,{cache:"force-cache"});
   if(!response.ok)throw new Error("Shader-Datei nicht erreichbar (HTTP "+response.status+").");
   let raw=await response.text();if(raw.length>512*1024)throw new Error("Shader ist größer als 512 KB.");
-  if(entry.source==="audio")raw=raw.replace(/\bgl_FragCoord\.xy\b/g,"APP_UV*u_resolution");
+  if(entry.source==="audio"){
+   raw=raw.replace(/^\s*#version\s+300\s+es\s*/,"");
+   const outputs=[...raw.matchAll(/^\s*out\s+vec4\s+(\w+)\s*;\s*$/gm)].map(m=>m[1]);
+   outputs.forEach(name=>{raw=raw.replace(new RegExp("\\b"+name+"\\b","g"),"gl_FragColor")});
+   raw=raw.replace(/^\s*out\s+vec4\s+\w+\s*;\s*$/gm,"");
+   raw=raw.replace(/\btexture\s*\(/g,"texture2D(");
+   raw=raw.replace(/\bgl_FragCoord\.xy\b/g,"APP_UV*u_resolution");
+  }
   const parsed=parseIsf(raw,entry.name+(entry.source==="audio"?".glsl":".fs")),test=makeProgram(parsed.vs,parsed.fs);
   gl.deleteProgram(test);
   const id="isf_online_"+entry.name.replace(/[^a-z0-9_-]/gi,"_")+"_"+Date.now().toString(36);
@@ -1450,7 +1477,7 @@ audioStop.onclick=()=>{
  if(fileAna){for(let i=0;i<3;i++){lv[i]=0;bt[i]=0}}
  document.getElementById("status").textContent="Musikwiedergabe gestoppt.";
 };
-let last=0;
+let last=0,audioSpectrumSource=null,audioWaveSource=null;
 let lv=[0,0,0,0],bt=[0,0,0,0],bav=[0,0,0],lbt=[0,0,0],gdt=0,audioBeatCount=0;
 function audioStep2(ms){
  const dt=Math.min(.1,Math.max(0,(ms-lastMs)/1000));lastMs=ms;gdt=dt;
@@ -1459,7 +1486,9 @@ function audioStep2(ms){
   if(natOn){v=nat}else{
    const analyser=fileAudioOn?fileAna:ana;
    const data=fileAudioOn?fileFreq:fbuf;
-   analyser.getByteFrequencyData(data);
+   analyser.getByteFrequencyData(data);audioSpectrumSource=data;
+   if(!audioWaveSource||audioWaveSource.length!==analyser.fftSize)audioWaveSource=new Uint8Array(analyser.fftSize);
+   analyser.getByteTimeDomainData(audioWaveSource);
    const avg=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=data[i];return s/(b-a)/255};
    v=[avg(1,6),avg(6,40),avg(40,120)];
   }
@@ -1469,7 +1498,25 @@ function audioStep2(ms){
    if(v[i]>bav[i]*1.35+.02&&ms-lbt[i]>240){lbt[i]=ms;bt[i]=1;if(i===0)audioBeatCount++}else bt[i]=Math.max(0,bt[i]-dt*4);
   }
   lv[3]=(lv[0]+lv[1]+lv[2])/3;bt[3]=Math.max(bt[0],bt[1],bt[2]);
- }else{lv=[0,0,0,0];bt=[0,0,0,0]}
+ }else{lv=[0,0,0,0];bt=[0,0,0,0];audioSpectrumSource=null;audioWaveSource=null}
+ if(natOn){audioSpectrumSource=null;audioWaveSource=null}
+}
+function makeAudioDataTexture(){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(1024));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t}
+const audioFrequencyTexture=makeAudioDataTexture(),audioTimeTexture=makeAudioDataTexture(),audioFrequencyPixels=new Uint8Array(1024),audioTimePixels=new Uint8Array(1024);
+function updateAudioShaderTextures(){
+ for(let i=0;i<256;i++){
+  const x=i/255;let f;
+  if(audioSpectrumSource&&audioSpectrumSource.length){const ix=Math.min(audioSpectrumSource.length-1,Math.floor(x*audioSpectrumSource.length));f=audioSpectrumSource[ix]/255}
+  else{const band=i<48?lv[0]:i<164?lv[1]:lv[2],shape=.35+.65*Math.abs(Math.sin(i*.19+tm*1.7));f=band*shape}
+  const fp=Math.max(0,Math.min(255,Math.round(f*255))),fo=i*4;audioFrequencyPixels[fo]=fp;audioFrequencyPixels[fo+1]=fp;audioFrequencyPixels[fo+2]=fp;audioFrequencyPixels[fo+3]=255;
+  let wave;
+  if(audioWaveSource&&audioWaveSource.length){const ix=Math.min(audioWaveSource.length-1,Math.floor(x*audioWaveSource.length));wave=audioWaveSource[ix]}
+  else wave=128+Math.sin(x*12.566+tm*3)*lv[0]*52+Math.sin(x*50.265+tm*5)*lv[1]*30+Math.sin(x*150.8+tm*8)*lv[2]*18;
+  const wp=Math.max(0,Math.min(255,Math.round(wave)));audioTimePixels[fo]=wp;audioTimePixels[fo+1]=wp;audioTimePixels[fo+2]=wp;audioTimePixels[fo+3]=255;
+ }
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,audioFrequencyTexture);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,256,1,gl.RGBA,gl.UNSIGNED_BYTE,audioFrequencyPixels);
+ gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,audioTimeTexture);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,256,1,gl.RGBA,gl.UNSIGNED_BYTE,audioTimePixels);
+ gl.activeTexture(gl.TEXTURE0);
 }
 const bdRow=document.getElementById("bd");
 ["Bass","Mitten","Höhen","Alles","Aus"].forEach((n,i)=>{const b=document.createElement("button");b.textContent="♪ "+n;b.onclick=()=>{S[sel].band=i;save();renderBand()};bdRow.appendChild(b)});
