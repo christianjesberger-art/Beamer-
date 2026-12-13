@@ -1328,7 +1328,7 @@ function renderP(){
 function loadP(n){
  const d=getP()[n];if(!d)return;
  S.forEach(s=>{gl.deleteTexture(s.tx);if(s.vid)s.vid.pause()});
- S=d.map(o=>newSurf(o.C,o.k==15?0:o.k,0,o.text,o.band,o.isfId));if(!S.length)S=[newSurf()];
+ S=d.map(o=>newSurf(o.C,o.k==15?0:o.k,0,o.text,o.band,o.isfId,o.isfParams));if(!S.length)S=[newSurf()];
  curP=n;pname.value=n;sel=0;save();renderP();pick(0);
 }
 document.getElementById("psave").onclick=()=>{
@@ -1469,7 +1469,7 @@ function endP(e){
  }else if(ptr.size==1){const a=[...ptr.values()][0];lp=[a[0],a[1]];dn=null;g0=null;mv=true}
 }
 cv.addEventListener("pointerup",endP);cv.addEventListener("pointercancel",endP);
-resize();renderSurf();renderFx();renderP();renderBand();layout();requestAnimationFrame(frame);
+resize();renderSurf();renderFx();renderP();renderBand();layout();renderIsfSettings();requestAnimationFrame(frame);
 
 
 // Studio-Navigation und Szenenverwaltung
@@ -1485,14 +1485,14 @@ resize();renderSurf();renderFx();renderP();renderBand();layout();requestAnimatio
  const sceneKey="beamScenesV1";
  const getScenes=()=>{try{return JSON.parse(localStorage.getItem(sceneKey))||[]}catch(e){return[]}};
  const putScenes=a=>{try{localStorage.setItem(sceneKey,JSON.stringify(a))}catch(e){status.textContent="Szenen konnten nicht gespeichert werden."}};
- const snapshot=()=>S.map(s=>({C:s.C.map(p=>p.slice()),k:s.k,text:s.text||"",band:s.band,isfId:s.isfId||""}));
+ const snapshot=()=>S.map(s=>({C:s.C.map(p=>p.slice()),k:s.k,text:s.text||"",band:s.band,isfId:s.isfId||"",isfParams:s.isfParams||{}}));
  const renderScenes=()=>{
   sceneRow.querySelectorAll("[data-scene]").forEach(x=>x.remove());
   getScenes().forEach((sc,i)=>{
    const b=document.createElement("button");b.dataset.scene="1";b.textContent=sc.name||("Szene "+(i+1));
    b.onclick=()=>{
     S.forEach(s=>{if(s.vid)s.vid.pause();gl.deleteTexture(s.tx)});
-    S=(sc.surfaces||[]).map(o=>newSurf(o.C,o.k,0,o.text,o.band,o.isfId));
+    S=(sc.surfaces||[]).map(o=>newSurf(o.C,o.k,0,o.text,o.band,o.isfId,o.isfParams));
     if(!S.length)S=[newSurf()];
     sel=0;save();pick(0);status.textContent="Szene geladen: "+b.textContent;
    };
