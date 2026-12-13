@@ -838,7 +838,7 @@ vec3 goldenOrnaments(vec2 uv){
 }
 vec3 winterLights(vec2 uv){
  vec3 c=vec3(.006,.014,.04)+vec3(.025,.045,.09)*uv.y;
- float ground=smoothstep(.23,.18,uv.y);
+ float ground=1.0-smoothstep(.18,.23,uv.y);
  c=mix(c,vec3(.025,.055,.075),ground);
  for(int i=0;i<5;i++){
   float fi=float(i);
