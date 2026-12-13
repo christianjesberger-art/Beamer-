@@ -1438,7 +1438,7 @@ async function installOnlineIsf(entry,card,button){
    raw="/*"+JSON.stringify({INPUTS:inputs})+"*/\n"+PRISM_LITE_HEADER+"\n"+avHeader+"\n"+shaderMatch[1];
    raw=raw.replace(/\bfragColor\b/g,"gl_FragColor");
    raw=raw.replace(/\btexture\s*\(/g,"texture2D(");
-   raw=raw.replace(/\btextureLod\s*\(\s*uInput\s*,\s*([^,]+),\s*[^)]+\)/g,"texture2D(uInput,$1)");
+   raw=raw.replace(/\btextureLod\s*\(\s*uInput\s*,\s*([\s\S]*?),\s*lod\s*\)/g,"texture2D(uInput,$1)");
    raw=raw.replace(/transpose\s*\(\s*R\s*\)/g,"transpose2(R)");
    if(entry.path.endsWith("/dither.ts")){
     raw=raw.replace(/float bayer4\(vec2 p\)\s*\{[\s\S]*?\n\}/,"float bayer4(vec2 p){float x=mod(floor(p.x),4.0),y=mod(floor(p.y),4.0),v=0.0;if(y<0.5){if(x<0.5)v=0.0;else if(x<1.5)v=8.0;else if(x<2.5)v=2.0;else v=10.0;}else if(y<1.5){if(x<0.5)v=12.0;else if(x<1.5)v=4.0;else if(x<2.5)v=14.0;else v=6.0;}else if(y<2.5){if(x<0.5)v=3.0;else if(x<1.5)v=11.0;else if(x<2.5)v=1.0;else v=9.0;}else{if(x<0.5)v=15.0;else if(x<1.5)v=7.0;else if(x<2.5)v=13.0;else v=5.0;}return (v+0.5)/16.0;}");
