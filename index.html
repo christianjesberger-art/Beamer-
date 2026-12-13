@@ -546,7 +546,7 @@ vec3 chrome(vec2 uv){
  vec2 p=(uv-.5)*vec2(1.25,1.);
  float n=fbm(p*3.+vec2(t*.12,-t*.08));
  float w=sin(p.x*10.+n*7.+t*.55)+sin(p.y*13.-n*6.-t*.42);
- float bands=.5+.5*cos(w*1.65+vec3(0.,2.05,4.1));
+ vec3 bands=.5+.5*cos(w*1.65+vec3(0.,2.05,4.1));
  float edge=pow(abs(sin(w*1.2+n*3.)),5.);
  float spec=pow(max(0.,1.-abs(fract((w+n*2.)*.19)-.5)*2.),12.);
  vec3 col=mix(vec3(.025,.045,.09),bands, .68);
@@ -867,11 +867,11 @@ function renderSurf(){
   sfRow.appendChild(d);
  }
 }
-function renderFx(){[...fxRow.children].forEach((x,j)=>x.classList.toggle("on",j==S[sel].k));const e=S[sel].k==29;trow.hidden=!e;if(e)ptxt.value=S[sel].text||""}
+function renderFx(){[...fxRow.children].forEach((x,j)=>{x.classList.toggle("on",j==S[sel].k);if(j==S[sel].k)x.setAttribute("aria-pressed","true");else x.setAttribute("aria-pressed","false")});const e=S[sel].k==29;trow.hidden=!e;if(e)ptxt.value=S[sel].text||""}
 function pick(i){sel=i;renderSurf();renderFx();renderBand();layout()}
 NAMES.forEach((n,i)=>{
  const b=document.createElement("button");b.textContent=n;
- b.onclick=()=>{const s=S[sel];if(i==15&&!s.has)fileIn.click();s.k=i;save();renderFx()};
+ b.onclick=()=>{const s=S[sel];if(i==15&&!s.has){fileIn.click();return}s.k=i;save();renderFx();document.getElementById("status").textContent="Aktiver Effekt: "+NAMES[i]+" · Fläche "+(sel+1)};
  fxRow.appendChild(b);
 });
 const eb=document.getElementById("edit");
