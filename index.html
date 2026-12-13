@@ -109,7 +109,7 @@ input{font:inherit;font-size:13px;color:var(--text);background:#0d1118;border:1p
 <canvas id="c"></canvas>
 <svg id="sv"></svg>
 <script>
-const NAMES=["Testbild","Plasma","Gitter","Regenbogen","Kreise","Streifen","Sterne","Feuer","Tunnel","Code-Regen","Neon-Linien","Zauberfunken","Schwebende Kerzen","Sternenhimmel","Burg im Nebel","Eigene Datei","Zauberstab-Spur","Silberner Schleier","Zaubertrank","Gewitter","Dunkler Wald","Runenkreis","Schneenacht","Blaues Feuer","Grünes Feuer","Feuerwerk","Konfetti","Glitzerregen","Neujahrs-Countdown","Eigener Text","Feuerwerk Deluxe"];
+const NAMES=["Testbild","Plasma","Gitter","Regenbogen","Kreise","Streifen","Sterne","Feuer","Tunnel","Code-Regen","Neon-Linien","Zauberfunken","Schwebende Kerzen","Sternenhimmel","Burg im Nebel","Eigene Datei","Zauberstab-Spur","Silberner Schleier","Zaubertrank","Gewitter","Dunkler Wald","Runenkreis","Schneenacht","Blaues Feuer","Grünes Feuer","Feuerwerk","Konfetti","Glitzerregen","Neujahrs-Countdown","Eigener Text","Feuerwerk Deluxe","Polarlichter","Flüssiges Chrom","Fraktales Universum","Energie-Wirbel"];
 const FS=`precision highp float;
 uniform vec2 res;uniform float t,k;uniform mat3 Hi;uniform sampler2D tex;uniform float asp;uniform vec4 au;uniform float am;
 float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -528,6 +528,70 @@ vec3 fireworks3(vec2 uv){
  c+=(hh(p*913.+t)-.5)/200.;
  return max(c,vec3(0.));
 }
+
+vec3 aurora(vec2 uv){
+ vec2 p=uv;
+ float n=fbm(vec2(p.x*3.2+t*.055,p.y*2.1));
+ float curtain=sin(p.x*8.+n*5.-t*.32)+.45*sin(p.x*17.-p.y*4.+t*.22);
+ float band=exp(-pow((p.y-(.42+.13*curtain+.12*n)),2.)*34.);
+ float wisps=fbm(vec2(p.x*8.-t*.08,p.y*5.+t*.035));
+ float glow=band*(.35+.65*wisps);
+ vec3 col=mix(vec3(.006,.012,.045),vec3(.015,.06,.12),uv.y);
+ col+=glow*vec3(.08,1.15,.62);
+ col+=glow*glow*vec3(.28,.35,1.05);
+ col+=exp(-pow((p.y-(.58+.08*sin(p.x*5.+t*.2))),2.)*75.)*vec3(.25,.12,.8)*wisps;
+ return col;
+}
+vec3 chrome(vec2 uv){
+ vec2 p=(uv-.5)*vec2(1.25,1.);
+ float n=fbm(p*3.+vec2(t*.12,-t*.08));
+ float w=sin(p.x*10.+n*7.+t*.55)+sin(p.y*13.-n*6.-t*.42);
+ float bands=.5+.5*cos(w*1.65+vec3(0.,2.05,4.1));
+ float edge=pow(abs(sin(w*1.2+n*3.)),5.);
+ float spec=pow(max(0.,1.-abs(fract((w+n*2.)*.19)-.5)*2.),12.);
+ vec3 col=mix(vec3(.025,.045,.09),bands, .68);
+ col+=vec3(.5,.75,1.)*edge*.22+vec3(1.)*spec*.75;
+ float vign= smoothstep(1.05,.12,length(p));
+ return col*vign;
+}
+vec3 nebula(vec2 uv){
+ vec2 p=(uv-.5)*vec2(1.25,1.);
+ float n=fbm(p*3.4+vec2(t*.035,-t*.06));
+ float n2=fbm(p*7.-vec2(t*.07,t*.025)+n*.7);
+ float cloud=smoothstep(.28,.82,n*.65+n2*.55);
+ vec3 col=mix(vec3(.004,.006,.025),vec3(.025,.018,.095),uv.y);
+ col+=cloud*vec3(.24,.055,.52);
+ col+=pow(cloud,2.)*vec3(.08,.38,.72);
+ float core=exp(-length(p+vec2(.12,-.06))*(5.+n2*4.));
+ col+=core*vec3(.35,.16,.62)*.7;
+ for(int i=0;i<3;i++){
+  float fi=float(i);
+  vec2 q=uv*vec2(22.,14.)*(fi+1.);
+  vec2 id=floor(q),f=fract(q)-.5;
+  float h=hh(id+fi*7.1);
+  float tw=.55+.45*sin(t*(1.4+h*2.)+h*50.);
+  float star=smoothstep(.035,0.,length(f-(vec2(h,hh(id+2.))- .5)*.6))*step(.91,h);
+  col+=vec3(.55,.72,1.)*star*tw*.7;
+ }
+ return col;
+}
+vec3 vortex(vec2 uv){
+ vec2 p=uv-.5;
+ float r=length(p)+.001;
+ float a=atan(p.y,p.x);
+ float warp=fbm(p*4.+vec2(t*.08,-t*.11));
+ float spiral=a+2.8*log(r)+t*.7+warp*2.;
+ float arms=pow(.5+.5*cos(spiral*3.),8.);
+ float ring=exp(-pow((r-(.19+.035*sin(a*3.-t))),2.)*260.);
+ float dust=fbm(vec2(a*2.5+log(r)*3.-t*.18,r*8.-t*.25));
+ vec3 col=mix(vec3(.004,.006,.025),vec3(.015,.025,.09),smoothstep(.8,.05,r));
+ col+=arms*exp(-r*2.7)*vec3(.12,.38,1.1)*( .25+.75*dust);
+ col+=ring*vec3(.2,.8,1.)*1.5;
+ col+=exp(-r*18.)*vec3(.8,.4,1.2)*.7;
+ float streak=pow(max(0.,cos(a*5.+t*.35+warp)),18.)*exp(-abs(r-.32)*12.);
+ col+=streak*vec3(.3,.55,1.)*.22;
+ return col;
+}
 vec3 fx(vec2 uv){
  if(k<.5){
   float e=min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y));
@@ -577,7 +641,11 @@ vec3 fx(vec2 uv){
  }else if(k<26.5){return confetti(uv);
  }else if(k<27.5){return glitter(uv);
  }else if(k<29.5){return texture2D(tex,uv).rgb;
- }else{return fireworks3(uv);
+ }else if(k<30.5){return fireworks3(uv);
+ }else if(k<31.5){return aurora(uv);
+ }else if(k<32.5){return chrome(uv);
+ }else if(k<33.5){return nebula(uv);
+ }else{return vortex(uv);
  }
 }
 void main(){
@@ -591,7 +659,16 @@ void main(){
  vec3 col=fx(u2);
  col*=1.+L*.4+B*.5;
  if((am>.5&&am<1.5)||(am>2.5&&am<3.5)){col=mix(col,col.gbr,clamp(L*(am>2.5?.3:.6),0.,.6));}
- if(am>1.5&&am<3.5){float sg=hh(floor(uv*vec2(90.,60.))+floor(t*18.));col+=vec3(.9,.95,1.)*step(.985-.03*L,sg)*L*(am>2.5?.6:1.2);}
+ if(am>1.5&&am<2.5){
+  float shimmer=.5+.5*sin(uv.y*34.+t*5.+sin(uv.x*19.-t*1.7)*2.);
+  vec3 prism=.5+.5*cos(vec3(0.,2.1,4.2)+uv.x*3.2+uv.y*1.4+t*.7);
+  col=mix(col,col*prism,clamp(L*.34,0.,.34));
+  col+=prism*shimmer*L*.055;
+ }
+ if(am>2.5&&am<3.5){
+  float shimmer=.5+.5*sin(uv.y*28.+uv.x*17.+t*3.);
+  col+=col.brg*shimmer*L*.045;
+ }
  gl_FragColor=vec4(col,1.);
 }`;
 const VS="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
