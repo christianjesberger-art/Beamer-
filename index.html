@@ -1462,9 +1462,9 @@ async function installOnlineIsf(entry,card,button){
    raw=raw.replace(/\bgl_FragCoord\.y\b/g,"(APP_UV.y*uResolution.y)");
   }
   else if(entry.source==="shades"){
-   raw=raw.replace(/\\bgl_FragCoord\\.xy\\b/g,"(APP_UV*RENDERSIZE)");
-   raw=raw.replace(/\\bgl_FragCoord\\.x\\b/g,"(APP_UV.x*RENDERSIZE.x)");
-   raw=raw.replace(/\\bgl_FragCoord\\.y\\b/g,"(APP_UV.y*RENDERSIZE.y)");
+   raw=raw.replace(/\bgl_FragCoord\.xy\b/g,"(APP_UV*RENDERSIZE)");
+   raw=raw.replace(/\bgl_FragCoord\.x\b/g,"(APP_UV.x*RENDERSIZE.x)");
+   raw=raw.replace(/\bgl_FragCoord\.y\b/g,"(APP_UV.y*RENDERSIZE.y)");
   }
   const parsed=parseIsf(raw,entry.name+((entry.source==="audio"||entry.source==="tjar"||entry.source==="prism"||entry.source==="shades")?".glsl":".fs")),test=makeProgram(parsed.vs,parsed.fs);
   gl.deleteProgram(test);
