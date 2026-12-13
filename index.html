@@ -1296,7 +1296,7 @@ async function installOnlineIsf(entry,card,button){
   const response=await fetch(rawUrl,{cache:"force-cache"});
   if(!response.ok)throw new Error("Shader-Datei nicht erreichbar (HTTP "+response.status+").");
   let raw=await response.text();if(raw.length>512*1024)throw new Error("Shader ist größer als 512 KB.");
-  if(entry.source==="audio")raw=raw.replace(/\\bgl_FragCoord\\.xy\\b/g,"APP_UV*u_resolution");
+  if(entry.source==="audio")raw=raw.replace(/\bgl_FragCoord\.xy\b/g,"APP_UV*u_resolution");
   const parsed=parseIsf(raw,entry.name+(entry.source==="audio"?".glsl":".fs")),test=makeProgram(parsed.vs,parsed.fs);
   gl.deleteProgram(test);
   const id="isf_online_"+entry.name.replace(/[^a-z0-9_-]/gi,"_")+"_"+Date.now().toString(36);
