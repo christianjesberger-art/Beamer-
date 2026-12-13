@@ -36,6 +36,7 @@ input{font:inherit;font-size:13px;color:var(--text);background:#0d1118;border:1p
 #fxFilters button{font-size:11px;padding:8px 10px;min-height:34px}
 #fx{flex-wrap:wrap;overflow:visible;max-height:22vh;overflow-y:auto}
 #fx button{font-size:11px;padding:8px 10px;min-height:35px}
+#isfList{flex-wrap:wrap;overflow:visible;max-height:14vh;overflow-y:auto}#isfList button{font-size:11px;padding:8px 10px;min-height:35px}#isfList button.active{background:#17343b;border-color:var(--cyan);color:var(--cyan)}
 @media(min-width:700px){#ui{left:50%;transform:translateX(-50%);width:min(920px,94vw);border:1px solid var(--line);border-radius:16px 16px 0 0}#topbar{padding-left:20px;padding-right:20px}.panel{padding:12px 4px 4px}}
 </style>
 </head>
@@ -79,7 +80,7 @@ input{font:inherit;font-size:13px;color:var(--text);background:#0d1118;border:1p
     <div class="row" id="fxFilters"></div>
     <div class="row" id="fx"></div>
     <div class="row" id="trow" hidden><input id="ptxt" placeholder="Text, mit | für neue Zeile" maxlength="60"></div>
-    <p>Effekt antippen, um ihn auf der ausgewählten Fläche zu aktivieren.</p>
+    <div class="section-title" style="margin-top:10px">ISF Shader-Bibliothek</div><div class="row"><button id="isfImport">＋ ISF-Shader importieren (.fs)</button><input type="file" id="isfFile" accept=".fs,.frag,.glsl,.txt,text/plain" hidden><button id="isfClear">Standard-Effekt</button></div><div class="row" id="isfList"></div><p>Eigene ISF-Dateien (.fs) importieren. Kompatible Generator-Shader werden lokal gespeichert. Mehrpass- und Bild-Eingabe-Shader werden derzeit übersprungen.</p><p>Shader werden auf diesem Gerät gespeichert. Vorhandene Effekte bleiben erhalten.</p><p>Effekt antippen, um ihn auf der ausgewählten Fläche zu aktivieren.</p>
   </section>
   <section class="panel" data-panel="audio" hidden>
     <div class="section-title">Musikreaktion</div>
@@ -791,16 +792,16 @@ void main(){
 }`;
 const VS="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 const cv=document.getElementById("c"),gl=cv.getContext("webgl");
-function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s}
-const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));
-gl.linkProgram(pr);gl.useProgram(pr);
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const msg=gl.getShaderInfoLog(s)||"Shader-Fehler";gl.deleteShader(s);throw new Error(msg)}return s}
+function makeProgram(vs,fs){const p=gl.createProgram(),v=sh(gl.VERTEX_SHADER,vs),f=sh(gl.FRAGMENT_SHADER,fs);gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);gl.deleteShader(v);gl.deleteShader(f);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){const msg=gl.getProgramInfoLog(p)||"Linkfehler";gl.deleteProgram(p);throw new Error(msg)}return p}
+const pr=makeProgram(VS,FS);gl.useProgram(pr);
 let hasMedia=false,vid=null;
 const tx=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tx);
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([20,20,20,255]));
 [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE));
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
 gl.uniform1i(gl.getUniformLocation(pr,"tex"),0);
-gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+const quadBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quadBuffer);
 gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 const la=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(la);gl.vertexAttribPointer(la,2,gl.FLOAT,false,0,0);
 const U=n=>gl.getUniformLocation(pr,n);
@@ -814,15 +815,15 @@ function mkTex(){
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  return x;
 }
-function newSurf(c,k,n,text,band){return{C:c||(n?defBox(n):DEF.map(a=>a.slice())),k:k||0,tx:mkTex(),vid:null,has:false,text:text||"",band:band==null?3:band,tm:0}}
+function newSurf(c,k,n,text,band,isfId){return{C:c||(n?defBox(n):DEF.map(a=>a.slice())),k:k||0,tx:mkTex(),vid:null,has:false,text:text||"",band:band==null?3:band,tm:0,isfId:isfId||""}}
 let S=[],sel=0,editing=true;
 let V={z:1,cx:.5,cy:.5};const ID={z:1,cx:.5,cy:.5};
 function vw(){return editing?V:ID}
 function toS(p){const v=vw();return[(p[0]-v.cx)*v.z+.5,(p[1]-v.cy)*v.z+.5]}
 function toW(x,y){const v=vw();return[(x-.5)/v.z+v.cx,(y-.5)/v.z+v.cy]}
-try{const s=JSON.parse(localStorage.getItem("mapS"));if(Array.isArray(s)&&s.length)S=s.slice(0,MAXS).map(o=>newSurf(o.C,o.k==15?0:o.k,0,o.text,o.band))}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("mapS"));if(Array.isArray(s)&&s.length)S=s.slice(0,MAXS).map(o=>newSurf(o.C,o.k==15?0:o.k,0,o.text,o.band,o.isfId))}catch(e){}
 if(!S.length)S=[newSurf()];
-function save(){try{localStorage.setItem("mapS",JSON.stringify(S.map(s=>({C:s.C,k:s.k,text:s.text,band:s.band}))))}catch(e){}}
+function save(){try{localStorage.setItem("mapS",JSON.stringify(S.map(s=>({C:s.C,k:s.k,text:s.text,band:s.band,isfId:s.isfId||""}))))}catch(e){}}
 // Quadrat (0,0)(1,0)(1,1)(0,1) -> Viereck P (Heckbert)
 function homography(P){
  const[x0,y0,x1,y1,x2,y2,x3,y3]=[P[0][0],P[0][1],P[1][0],P[1][1],P[2][0],P[2][1],P[3][0],P[3][1]];
@@ -931,19 +932,17 @@ function frame(ms){
  audioStep2(ms);
  const W=cv.width,Hh=cv.height;
  gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
- gl.uniform2f(U("res"),W,Hh);
  S.forEach(s=>{
+  const custom=s.isfId&&isfPrograms[s.isfId],activeProgram=custom?custom.program:pr;gl.useProgram(activeProgram);const getU=n=>gl.getUniformLocation(activeProgram,n);const pos=gl.getAttribLocation(activeProgram,"a");gl.bindBuffer(gl.ARRAY_BUFFER,quadBuffer);if(pos>=0){gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0)}if(!custom)gl.uniform2f(U("res"),W,Hh);
   gl.bindTexture(gl.TEXTURE_2D,s.tx);
   if(s.vid&&s.k==15&&s.vid.readyState>=2)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s.vid);
   else if(s.k==28||s.k==29){drawTxt(s);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,txc);}
   const r=inv(homography(s.C.map(p=>{const q=toS(p);return[q[0]*W,q[1]*Hh]})));
-  gl.uniformMatrix3fv(U("Hi"),false,[r[0],r[3],r[6],r[1],r[4],r[7],r[2],r[5],r[8]]);
+  if(custom){const loc=getU("RENDERSIZE");if(loc)gl.uniform2f(loc,W,Hh);const tl=getU("TIME");if(tl)gl.uniform1f(tl,s.tm);const dl=getU("TIMEDELTA");if(dl)gl.uniform1f(dl,gdt);const fl=getU("FRAMEINDEX");if(fl)gl.uniform1f(fl,Math.floor(ms/16));const pl=getU("PASSINDEX");if(pl)gl.uniform1i(pl,0);const al=getU("AUDIO");if(al)gl.uniform4f(al,lv[0],lv[1],lv[2],bt[3])}else gl.uniformMatrix3fv(U("Hi"),false,[r[0],r[3],r[6],r[1],r[4],r[7],r[2],r[5],r[8]]);
   const P2=s.C.map(p=>{const q=toS(p);return[q[0]*W,q[1]*Hh]}),dl=(a,b)=>Math.hypot(P2[a][0]-P2[b][0],P2[a][1]-P2[b][1]);
-  gl.uniform1f(U("asp"),Math.min(5,Math.max(.2,((dl(0,1)+dl(3,2))/2)/Math.max(1,(dl(0,3)+dl(1,2))/2))));
+  if(!custom)gl.uniform1f(U("asp"),Math.min(5,Math.max(.2,((dl(0,1)+dl(3,2))/2)/Math.max(1,(dl(0,3)+dl(1,2))/2))));
   const Lb=s.band==4?0:lv[s.band],Bb=s.band==4?0:bt[s.band];s.tm+=gdt*(1+Lb*1.2);
-  gl.uniform1f(U("t"),s.tm);gl.uniform4f(U("au"),Lb,0,0,Bb);gl.uniform1f(U("am"),s.band);
-  gl.uniform1f(U("k"),s.k);
-  gl.drawArrays(gl.TRIANGLES,0,3);
+  if(!custom){gl.uniform1f(U("t"),s.tm);gl.uniform4f(U("au"),Lb,0,0,Bb);gl.uniform1f(U("am"),s.band);gl.uniform1f(U("k"),s.k)}gl.drawArrays(gl.TRIANGLES,0,3);
  });
  requestAnimationFrame(frame);
 }
@@ -985,6 +984,16 @@ function renderSurf(){
   sfRow.appendChild(d);
  }
 }
+const isfPrograms=Object.create(null),isfShaders=[];
+const isfDbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open("BeamerShaderLibrary",1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("shaders"))req.result.createObjectStore("shaders",{keyPath:"id"})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+async function isfStore(mode,fn){const db=await isfDbPromise;return new Promise((resolve,reject)=>{const tx=db.transaction("shaders",mode),st=tx.objectStore("shaders");let out;try{out=fn(st)}catch(e){reject(e);return}tx.oncomplete=()=>resolve(out&&out.result);tx.onerror=()=>reject(tx.error)})}
+function parseIsf(raw,name){const mm=raw.match(/\/\*([\s\S]*?)\*\//);let meta={};if(mm){try{meta=JSON.parse(mm[1])}catch(e){meta={}}}const body=mm?raw.replace(mm[0],""):raw;if(meta.PASSES&&meta.PASSES.length>1)throw new Error("Mehrpass-Shader werden noch nicht unterstützt.");if((meta.INPUTS||[]).some(x=>String(x.TYPE||"").toUpperCase()==="IMAGE"))throw new Error("Shader mit Bild-Eingängen werden noch nicht unterstützt.");if(/#version\s+3|sampler2DRect|texture2DRect/.test(body))throw new Error("GLSL-Version nicht kompatibel mit WebGL 1.");let src=body.replace(/\btexture\s*\(/g,"texture2D(").replace(/uniform\s+(?:vec3|float)\s+iResolution\s*;/g,"").replace(/uniform\s+float\s+iTime\s*;/g,"");if(/void\s+mainImage\s*\(/.test(src)&&!/void\s+main\s*\(/.test(src))src+="\nvoid main(){vec4 c=vec4(0.0);mainImage(c,gl_FragCoord.xy);gl_FragColor=c;}\n";if(!/void\s+main\s*\(/.test(src))throw new Error("Kein main()- oder mainImage()-Einstieg gefunden.");const head="precision highp float;\nuniform vec2 RENDERSIZE;uniform float TIME;uniform float TIMEDELTA;uniform float FRAMEINDEX;uniform int PASSINDEX;uniform vec4 AUDIO;\n#define iResolution vec3(RENDERSIZE,1.0)\n#define iTime TIME\n";if(!/precision\s+(?:lowp|mediump|highp)\s+float/.test(src))src=head+src;else src=src.replace(/precision\s+(?:lowp|mediump|highp)\s+float\s*;/,head);const vs="attribute vec2 a;varying vec2 isf_FragNormCoord;void main(){isf_FragNormCoord=a*.5+.5;gl_Position=vec4(a,0.,1.);}";return{name:name.replace(/\.(fs|frag|glsl|txt)$/i,"").slice(0,48),source:raw,meta,vs,fs:src}}
+async function compileIsf(item){const p=makeProgram(item.vs,item.fs);isfPrograms[item.id]={program:p,name:item.name}}
+async function refreshIsf(){const row=document.getElementById("isfList");row.innerHTML="";const items=await isfStore("readonly",st=>st.getAll());isfShaders.splice(0,isfShaders.length,...(items||[]));for(const item of isfShaders){try{await compileIsf(item)}catch(e){continue}const b=document.createElement("button");b.textContent=item.name;b.classList.toggle("active",S[sel].isfId===item.id);b.onclick=()=>{S[sel].isfId=item.id;save();renderFx();refreshIsf();document.getElementById("status").textContent="ISF-Shader aktiv: "+item.name};row.appendChild(b)}}
+document.getElementById("isfImport").onclick=()=>document.getElementById("isfFile").click();
+document.getElementById("isfFile").onchange=async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{if(file.size>512*1024)throw new Error("Datei größer als 512 KB.");const parsed=parseIsf(await file.text(),file.name),id="isf_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7),item={...parsed,id},test=makeProgram(item.vs,item.fs);gl.deleteProgram(test);await isfStore("readwrite",st=>st.put(item));await refreshIsf();S[sel].isfId=id;save();renderFx();document.getElementById("status").textContent="Shader importiert und aktiviert: "+item.name}catch(err){document.getElementById("status").textContent="Shader nicht importiert: "+(err.message||"Fehler")}e.target.value=""};
+document.getElementById("isfClear").onclick=()=>{S[sel].isfId="";save();renderFx();refreshIsf();document.getElementById("status").textContent="Standard-Effekt aktiviert."};
+refreshIsf().catch(()=>{document.getElementById("status").textContent="Shader-Bibliothek konnte nicht geöffnet werden."});
 const FX_GROUPS={
  "Alle":null,
  "Zauberwelt":new Set([11,12,14,16,18,21,35,36]),
@@ -998,7 +1007,7 @@ function renderFxList(){
  NAMES.forEach((n,i)=>{
   if(FX_GROUPS[fxCategory]&&!FX_GROUPS[fxCategory].has(i))return;
   const b=document.createElement("button");b.textContent=n;b.dataset.effect=String(i);
-  b.onclick=()=>{const s=S[sel];if(i==15&&!s.has){fileIn.click();return}s.k=i;save();renderFx();document.getElementById("status").textContent="Aktiver Effekt: "+NAMES[i]+" · Fläche "+(sel+1)};
+  b.onclick=()=>{const s=S[sel];if(i==15&&!s.has){fileIn.click();return}s.isfId="";s.k=i;save();renderFx();refreshIsf();document.getElementById("status").textContent="Aktiver Effekt: "+NAMES[i]+" · Fläche "+(sel+1)};
   fxRow.appendChild(b);
  });
 }
@@ -1010,7 +1019,7 @@ function renderFxFilters(){
   row.appendChild(b);
  });
 }
-function renderFx(){[...fxRow.children].forEach(x=>{const active=Number(x.dataset.effect)===S[sel].k;x.classList.toggle("on",active);x.setAttribute("aria-pressed",String(active))});const e=S[sel].k==29;trow.hidden=!e;if(e)ptxt.value=S[sel].text||""}
+function renderFx(){[...fxRow.children].forEach(x=>{const active=!S[sel].isfId&&Number(x.dataset.effect)===S[sel].k;x.classList.toggle("on",active);x.setAttribute("aria-pressed",String(active))});const e=S[sel].k==29&&!S[sel].isfId;trow.hidden=!e;if(e)ptxt.value=S[sel].text||"";document.getElementById("isfClear").disabled=!S[sel].isfId}
 function pick(i){sel=i;renderSurf();renderFx();renderBand();layout()}
 renderFxFilters();renderFxList();
 const eb=document.getElementById("edit");
@@ -1050,12 +1059,12 @@ function renderP(){
 function loadP(n){
  const d=getP()[n];if(!d)return;
  S.forEach(s=>{gl.deleteTexture(s.tx);if(s.vid)s.vid.pause()});
- S=d.map(o=>newSurf(o.C,o.k==15?0:o.k,0,o.text,o.band));if(!S.length)S=[newSurf()];
+ S=d.map(o=>newSurf(o.C,o.k==15?0:o.k,0,o.text,o.band,o.isfId));if(!S.length)S=[newSurf()];
  curP=n;pname.value=n;sel=0;save();renderP();pick(0);
 }
 document.getElementById("psave").onclick=()=>{
  const n=pname.value.trim();if(!n)return;
- const P=getP();P[n]=S.map(s=>({C:s.C.map(p=>p.slice()),k:s.k==15?0:s.k,text:s.text||"",band:s.band}));setP(P);curP=n;renderP();
+ const P=getP();P[n]=S.map(s=>({C:s.C.map(p=>p.slice()),k:s.k==15?0:s.k,text:s.text||"",band:s.band,isfId:s.isfId||""}));setP(P);curP=n;renderP();
 };
 document.getElementById("pdel").onclick=()=>{const P=getP();if(curP&&P[curP]){delete P[curP];setP(P);curP="";pname.value="";renderP()}};
 ptxt.addEventListener("input",()=>{S[sel].text=ptxt.value;save()});
@@ -1207,14 +1216,14 @@ resize();renderSurf();renderFx();renderP();renderBand();layout();requestAnimatio
  const sceneKey="beamScenesV1";
  const getScenes=()=>{try{return JSON.parse(localStorage.getItem(sceneKey))||[]}catch(e){return[]}};
  const putScenes=a=>{try{localStorage.setItem(sceneKey,JSON.stringify(a))}catch(e){status.textContent="Szenen konnten nicht gespeichert werden."}};
- const snapshot=()=>S.map(s=>({C:s.C.map(p=>p.slice()),k:s.k,text:s.text||"",band:s.band}));
+ const snapshot=()=>S.map(s=>({C:s.C.map(p=>p.slice()),k:s.k,text:s.text||"",band:s.band,isfId:s.isfId||""}));
  const renderScenes=()=>{
   sceneRow.querySelectorAll("[data-scene]").forEach(x=>x.remove());
   getScenes().forEach((sc,i)=>{
    const b=document.createElement("button");b.dataset.scene="1";b.textContent=sc.name||("Szene "+(i+1));
    b.onclick=()=>{
     S.forEach(s=>{if(s.vid)s.vid.pause();gl.deleteTexture(s.tx)});
-    S=(sc.surfaces||[]).map(o=>newSurf(o.C,o.k,0,o.text,o.band));
+    S=(sc.surfaces||[]).map(o=>newSurf(o.C,o.k,0,o.text,o.band,o.isfId));
     if(!S.length)S=[newSurf()];
     sel=0;save();pick(0);status.textContent="Szene geladen: "+b.textContent;
    };
