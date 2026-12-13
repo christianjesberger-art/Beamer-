@@ -1189,7 +1189,7 @@ function renderOnlineIsf(){
   const card=document.createElement("div");card.className="shader-card";
   if(entry.gif){const img=document.createElement("img");img.loading="lazy";img.alt="Vorschau "+entry.name;img.src=ISF_ONLINE_RAW+encodeURIComponent(entry.gif).replace(/%2F/g,"/");card.appendChild(img)}
   const b=document.createElement("button");b.type="button";b.textContent="＋ "+entry.name;b.title="Shader herunterladen, prüfen und aktivieren";b.onclick=()=>installOnlineIsf(entry,card,b);card.appendChild(b);
-  const small=document.createElement("small");small.textContent="ISF · Vorschau";card.appendChild(small);box.appendChild(card);
+  const small=document.createElement("small");small.textContent="ISF · Vorschau";card.appendChild(small);const source=document.createElement("a");source.href="https://github.com/sophiadigitalart/ShadersLibrary/blob/master/"+entry.path;source.target="_blank";source.rel="noopener";source.textContent="Quelle / Lizenz";source.style.cssText="display:block;padding:0 8px 8px;font-size:10px;color:var(--cyan)";card.appendChild(source);box.appendChild(card);
  }
  if(!entries.length){const p=document.createElement("p");p.textContent=q?"Keine passenden Shader gefunden.":"Keine Shader geladen.";box.appendChild(p)}
 }
