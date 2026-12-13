@@ -1168,8 +1168,8 @@ function parseIsf(raw,name){
  "#define iResolution vec3(RENDERSIZE,1.0)"+nl+"#define iTime TIME"+nl;
  src=src.replace(/void\s+main\s*\(\s*(?:void\s*)?\)\s*\{/,
  "void main(){vec3 _isfQ=Hi*vec3(gl_FragCoord.x,RENDERSIZE.y-gl_FragCoord.y,1.0);if(_isfQ.z<=0.0)discard;vec2 isf_FragNormCoord=_isfQ.xy/_isfQ.z;if(any(lessThan(isf_FragNormCoord,vec2(0.0)))||any(greaterThan(isf_FragNormCoord,vec2(1.0))))discard;isf_FragNormCoord=(isf_FragNormCoord-0.5)/max(APP_SCALE,0.01)+0.5;");
- src=src.replace(/void main\\(\\)\\s*\\{/,"void isfUserMain(){");
- src+="\\nvoid main(){isfUserMain();gl_FragColor.rgb*=APP_TINT;}\\n";
+ src=src.replace(/void main\(\)\s*\{/,"void isfUserMain(){");
+ src+="\nvoid main(){isfUserMain();gl_FragColor.rgb*=APP_TINT;}\n";
  if(!/precision\s+(?:lowp|mediump|highp)\s+float/.test(src))src=head+src;
  else src=src.replace(/precision\s+(?:lowp|mediump|highp)\s+float\s*;/,head);
  const vs="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
@@ -1290,7 +1290,7 @@ function renderFxFilters(){
 }
 function renderFx(){[...fxRow.children].forEach(x=>{const active=!S[sel].isfId&&Number(x.dataset.effect)===S[sel].k;x.classList.toggle("on",active);x.setAttribute("aria-pressed",String(active))});const e=S[sel].k==29&&!S[sel].isfId;trow.hidden=!e;if(e)ptxt.value=S[sel].text||"";document.getElementById("isfClear").disabled=!S[sel].isfId}
 function pick(i){sel=i;renderSurf();renderFx();renderBand();layout();renderIsfSettings()}
-renderFxFilters();renderFxList();
+renderFxFilters();renderFxList();renderIsfSettings();
 const eb=document.getElementById("edit");
 eb.onclick=()=>{editing=!editing;eb.classList.toggle("on",editing);layout()};
 document.getElementById("reset").onclick=()=>{S[sel].C=(sel?defBox(sel):DEF).map(a=>a.slice());save();layout()};
