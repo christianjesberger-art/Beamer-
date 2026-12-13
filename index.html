@@ -33,6 +33,9 @@ input{font:inherit;font-size:13px;color:var(--text);background:#0d1118;border:1p
 #sceneRow .scene-add{border-style:dashed;color:var(--accent)}
 #mic.on{border-color:var(--cyan);color:var(--cyan);background:#15313a}
 #micSource{border-color:#5a4727}
+#fxFilters button{font-size:11px;padding:8px 10px;min-height:34px}
+#fx{flex-wrap:wrap;overflow:visible;max-height:22vh;overflow-y:auto}
+#fx button{font-size:11px;padding:8px 10px;min-height:35px}
 @media(min-width:700px){#ui{left:50%;transform:translateX(-50%);width:min(920px,94vw);border:1px solid var(--line);border-radius:16px 16px 0 0}#topbar{padding-left:20px;padding-right:20px}.panel{padding:12px 4px 4px}}
 </style>
 </head>
@@ -43,7 +46,7 @@ input{font:inherit;font-size:13px;color:var(--text);background:#0d1118;border:1p
   <div class="brand"><span>BEAMER</span> MAPPING STUDIO</div>
   <div class="spacer"></div>
   <button id="full" title="Vollbild">⛶</button>
-  <button id="hide" title="Bedienfeld ausblenden">⌄</button>
+  <button id="hide" title="Bedienfeld ausblenden" aria-label="Bedienfeld ausblenden">⌄</button>
 </div>
 <div id="ui">
   <div id="nav">
@@ -73,6 +76,7 @@ input{font:inherit;font-size:13px;color:var(--text);background:#0d1118;border:1p
   </section>
   <section class="panel" data-panel="effects" hidden>
     <div class="section-title">Effektbibliothek</div>
+    <div class="row" id="fxFilters"></div>
     <div class="row" id="fx"></div>
     <div class="row" id="trow" hidden><input id="ptxt" placeholder="Text, mit | für neue Zeile" maxlength="60"></div>
     <p>Effekt antippen, um ihn auf der ausgewählten Fläche zu aktivieren.</p>
@@ -109,7 +113,7 @@ input{font:inherit;font-size:13px;color:var(--text);background:#0d1118;border:1p
 <canvas id="c"></canvas>
 <svg id="sv"></svg>
 <script>
-const NAMES=["Testbild","Plasma","Gitter","Regenbogen","Kreise","Streifen","Sterne","Feuer","Tunnel","Code-Regen","Neon-Linien","Zauberfunken","Schwebende Kerzen","Sternenhimmel","Burg im Nebel","Eigene Datei","Zauberstab-Spur","Silberner Schleier","Zaubertrank","Gewitter","Dunkler Wald","Runenkreis","Schneenacht","Blaues Feuer","Grünes Feuer","Feuerwerk","Konfetti","Glitzerregen","Neujahrs-Countdown","Eigener Text","Feuerwerk Deluxe","Polarlichter","Flüssiges Chrom","Fraktales Universum","Energie-Wirbel"];
+const NAMES=["Testbild","Plasma","Gitter","Regenbogen","Kreise","Streifen","Sterne","Feuer","Tunnel","Code-Regen","Neon-Linien","Zauberfunken","Schwebende Kerzen","Sternenhimmel","Burg im Nebel","Eigene Datei","Zauberstab-Spur","Silberner Schleier","Zaubertrank","Gewitter","Dunkler Wald","Runenkreis","Schneenacht","Blaues Feuer","Grünes Feuer","Feuerwerk","Konfetti","Glitzerregen","Neujahrs-Countdown","Eigener Text","Feuerwerk Deluxe","Polarlichter","Flüssiges Chrom","Fraktales Universum","Energie-Wirbel","Patronus-Lichtgeist","Zauberduell","Weihnachtsbaum & Lichter","Nordlicht-Weihnacht","Silvester-Fontänen","Mitternachts-Feuerwerk"];
 const FS=`precision highp float;
 uniform vec2 res;uniform float t,k;uniform mat3 Hi;uniform sampler2D tex;uniform float asp;uniform vec4 au;uniform float am;
 float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -592,6 +596,114 @@ vec3 vortex(vec2 uv){
  col+=streak*vec3(.3,.55,1.)*.22;
  return col;
 }
+
+float segDist(vec2 p,vec2 a,vec2 b){vec2 v=b-a;float h=clamp(dot(p-a,v)/max(dot(v,v),.0001),0.,1.);return length(p-a-v*h);}
+vec3 patronus(vec2 uv){
+ vec2 p=uv-vec2(.5,.53);p.x*=1.05;
+ float body=length((p-vec2(-.015,.035))*vec2(1.35,2.4));
+ float head=length((p-vec2(.16,-.12))*vec2(2.5,2.));
+ float legs=0.;
+ legs+=.012/(segDist(p,vec2(-.12,.12),vec2(-.17,.39))+.012);
+ legs+=.012/(segDist(p,vec2(.04,.12),vec2(.08,.39))+.012);
+ legs+=.009/(segDist(p,vec2(-.17,.39),vec2(-.22,.47))+.009);
+ legs+=.009/(segDist(p,vec2(.08,.39),vec2(.13,.46))+.009);
+ float ant=0.;
+ ant+=.009/(segDist(p,vec2(.19,-.22),vec2(.13,-.39))+.009);
+ ant+=.009/(segDist(p,vec2(.13,-.39),vec2(.04,-.47))+.009);
+ ant+=.009/(segDist(p,vec2(.13,-.39),vec2(.23,-.49))+.009);
+ ant+=.009/(segDist(p,vec2(.2,-.22),vec2(.28,-.38))+.009);
+ ant+=.009/(segDist(p,vec2(.28,-.38),vec2(.36,-.43))+.009);
+ float silhouette=(1.-smoothstep(.19,.205,body))+(1.-smoothstep(.105,.12,head));
+ vec3 c=vec3(.006,.012,.04);
+ float aura=exp(-length(p)*2.8)*(.5+.5*fbm(p*8.+t*.15));
+ c+=vec3(.12,.48,1.)*aura*.45;
+ c+=vec3(.3,.85,1.)*min(silhouette,1.)*.85;
+ c+=vec3(.55,.9,1.)*(legs+ant)*.018;
+ c+=vec3(.3,.8,1.)*exp(-pow(length(p)-.28,2.)*90.)*.22;
+ return c;
+}
+vec3 spellDuel(vec2 uv){
+ vec2 p=uv-.5;
+ float a=segDist(p,vec2(-.58,.35),vec2(.55,-.3));
+ float b=segDist(p,vec2(-.55,-.32),vec2(.56,.34));
+ float pulse=.55+.45*sin(t*8.);
+ float beams=exp(-a*95.)+exp(-b*95.);
+ float sparks=0.;
+ for(int i=0;i<18;i++){
+  float fi=float(i);float h=hh(vec2(fi,7.));
+  vec2 q=vec2(.5)+vec2(cos(h*6.283+t*(.4+h)),sin(h*6.283+t*(.4+h)))*(.08+.34*fract(t*.18+h));
+  sparks+=.001/(length(uv-q)+.001)*step(.25,fract(t*.3+h));
+ }
+ vec3 c=vec3(.008,.006,.035);
+ c+=vec3(.15,.55,1.)*exp(-a*35.)*.5+vec3(1.,.28,.65)*exp(-b*35.)*.5;
+ c+=vec3(.2,.8,1.)*beams*pulse*.9+vec3(1.,.65,.3)*sparks*.22;
+ float burst=exp(-length(p)*18.)*(.5+.5*sin(t*5.));
+ c+=vec3(.55,.25,1.)*burst*.7;
+ return c;
+}
+vec3 christmasTree(vec2 uv){
+ vec3 c=mix(vec3(.008,.025,.055),vec3(.025,.07,.12),uv.y);
+ float star=exp(-length(uv-vec2(.5,.16))*85.);
+ c+=vec3(1.,.72,.22)*star*1.6;
+ float trunk=step(abs(uv.x-.5),.035)*step(.76,uv.y)*step(uv.y,.91);
+ float tree=0.;
+ tree=max(tree,step(uv.y,.38+.0)*step(abs(uv.x-.5),(.38-uv.y)*.78)*step(.22,uv.y));
+ tree=max(tree,step(uv.y,.55)*step(abs(uv.x-.5),(.55-uv.y)*.72)*step(.36,uv.y));
+ tree=max(tree,step(uv.y,.72)*step(abs(uv.x-.5),(.72-uv.y)*.65)*step(.5,uv.y));
+ c=mix(c,vec3(.015,.22,.11),max(tree,trunk));
+ for(int i=0;i<24;i++){
+  float fi=float(i);float h=hh(vec2(fi,3.));
+  vec2 q=vec2(.22+.56*hh(vec2(fi,4.)),.28+.47*hh(vec2(fi,5.)));
+  float d=length((uv-q)*vec2(1.,1.3));
+  float tw=.55+.45*sin(t*3.+fi*2.7);
+  vec3 col=.5+.5*cos(h*6.283+vec3(0.,2.1,4.2));
+  c+=col*smoothstep(.035,.005,d)*tw;
+ }
+ for(int j=0;j<2;j++){
+  float fj=float(j)+1.;
+  vec2 q=uv*vec2(18.,12.)*fj;q.y-=t*(.35+.2*fj);
+  vec2 id=floor(q),f=fract(q)-.5;float h=hh(id+fj*4.);
+  c+=vec3(.75,.88,1.)*smoothstep(.09,.015,length(f-(vec2(h,hh(id+2.))-.5)*.6))*step(.55,h)*.6;
+ }
+ return c;
+}
+vec3 winterAurora(vec2 uv){
+ vec3 c=aurora(uv)*.8+vec3(.005,.012,.035);
+ for(int i=0;i<3;i++){
+  float fi=float(i)+1.;vec2 q=uv*vec2(18.,12.)*fi;q.y-=t*(.4+.22*fi);
+  q.x+=sin(t*.4+q.y*.5)*.3;
+  vec2 id=floor(q),f=fract(q)-.5;float h=hh(id+fi*8.);
+  float fl=smoothstep(.12,.015,length(f-(vec2(h,hh(id+3.))-.5)*.55))*step(.48,h);
+  c+=vec3(.72,.88,1.)*fl*(.7+.3*sin(t*3.+h*30.));
+ }
+ return c;
+}
+vec3 newYearFountains(vec2 uv){
+ vec3 c=vec3(.004,.006,.025)+vec3(.015,.012,.04)*uv.y;
+ for(int i=0;i<5;i++){
+  float fi=float(i);float x=.12+fi*.19;
+  float ph=fract(t*.32+fi*.17);
+  for(int j=0;j<18;j++){
+   float fj=float(j);float h=hh(vec2(fi,fj+2.));
+   float rise=fract(ph+h*.42);
+   vec2 q=vec2(x+.035*sin(rise*5.+h*8.),.92-rise*(.55+.25*h)+.06*rise*rise);
+   float d=length((uv-q)*vec2(1.,1.3));
+   c+=vec3(1.,.58,.18)*exp(-d*95.)*(1.-rise)*.8;
+  }
+  float glow=exp(-abs(uv.x-x)*18.)*step(.5,uv.y);
+  c+=vec3(1.,.35,.08)*glow*.035;
+ }
+ return c;
+}
+vec3 midnightFireworks(vec2 uv){
+ vec3 c=fireworks3(uv);
+ float horizon=step(uv.y,.13);
+ c+=vec3(.08,.12,.28)*horizon;
+ float gl=pow(max(0.,sin(t*2.+uv.x*21.)),18.)*step(.7,uv.y);
+ c+=vec3(1.,.72,.3)*gl*.22;
+ return c;
+}
+
 vec3 fx(vec2 uv){
  if(k<.5){
   float e=min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y));
@@ -645,7 +757,13 @@ vec3 fx(vec2 uv){
  }else if(k<31.5){return aurora(uv);
  }else if(k<32.5){return chrome(uv);
  }else if(k<33.5){return nebula(uv);
- }else{return vortex(uv);
+ }else if(k<34.5){return vortex(uv);
+ }else if(k<35.5){return patronus(uv);
+ }else if(k<36.5){return spellDuel(uv);
+ }else if(k<37.5){return christmasTree(uv);
+ }else if(k<38.5){return winterAurora(uv);
+ }else if(k<39.5){return newYearFountains(uv);
+ }else{return midnightFireworks(uv);
  }
 }
 void main(){
@@ -867,18 +985,42 @@ function renderSurf(){
   sfRow.appendChild(d);
  }
 }
-function renderFx(){[...fxRow.children].forEach((x,j)=>{x.classList.toggle("on",j==S[sel].k);if(j==S[sel].k)x.setAttribute("aria-pressed","true");else x.setAttribute("aria-pressed","false")});const e=S[sel].k==29;trow.hidden=!e;if(e)ptxt.value=S[sel].text||""}
+const FX_GROUPS={
+ "Alle":null,
+ "Zauberwelt":new Set([11,12,14,16,18,21,35,36]),
+ "Weihnachten":new Set([12,13,22,37,38]),
+ "Silvester":new Set([25,26,27,28,30,39,40]),
+ "Weitere":new Set([0,1,2,3,4,5,6,7,8,9,10,15,17,19,20,23,24,29,31,32,33,34])
+};
+let fxCategory="Alle";
+function renderFxList(){
+ fxRow.innerHTML="";
+ NAMES.forEach((n,i)=>{
+  if(FX_GROUPS[fxCategory]&&!FX_GROUPS[fxCategory].has(i))return;
+  const b=document.createElement("button");b.textContent=n;b.dataset.effect=String(i);
+  b.onclick=()=>{const s=S[sel];if(i==15&&!s.has){fileIn.click();return}s.k=i;save();renderFx();document.getElementById("status").textContent="Aktiver Effekt: "+NAMES[i]+" · Fläche "+(sel+1)};
+  fxRow.appendChild(b);
+ });
+}
+function renderFxFilters(){
+ const row=document.getElementById("fxFilters");row.innerHTML="";
+ Object.keys(FX_GROUPS).forEach(name=>{
+  const b=document.createElement("button");b.textContent=name;b.classList.toggle("on",name===fxCategory);
+  b.onclick=()=>{fxCategory=name;renderFxFilters();renderFxList();renderFx()};
+  row.appendChild(b);
+ });
+}
+function renderFx(){[...fxRow.children].forEach(x=>{const active=Number(x.dataset.effect)===S[sel].k;x.classList.toggle("on",active);x.setAttribute("aria-pressed",String(active))});const e=S[sel].k==29;trow.hidden=!e;if(e)ptxt.value=S[sel].text||""}
 function pick(i){sel=i;renderSurf();renderFx();renderBand();layout()}
-NAMES.forEach((n,i)=>{
- const b=document.createElement("button");b.textContent=n;
- b.onclick=()=>{const s=S[sel];if(i==15&&!s.has){fileIn.click();return}s.k=i;save();renderFx();document.getElementById("status").textContent="Aktiver Effekt: "+NAMES[i]+" · Fläche "+(sel+1)};
- fxRow.appendChild(b);
-});
+renderFxFilters();renderFxList();
 const eb=document.getElementById("edit");
 eb.onclick=()=>{editing=!editing;eb.classList.toggle("on",editing);layout()};
 document.getElementById("reset").onclick=()=>{S[sel].C=(sel?defBox(sel):DEF).map(a=>a.slice());save();layout()};
 document.getElementById("full").onclick=()=>{const e=document.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen||function(){}).call(e)};
-document.getElementById("hide").onclick=()=>{ui.hidden=true};
+const panelToggle=document.getElementById("hide");
+function syncPanelToggle(){panelToggle.textContent=ui.hidden?"☰":"⌄";panelToggle.title=ui.hidden?"Bedienfeld anzeigen":"Bedienfeld ausblenden";panelToggle.setAttribute("aria-label",panelToggle.title)}
+panelToggle.onclick=()=>{ui.hidden=!ui.hidden;syncPanelToggle()};
+syncPanelToggle();
 document.getElementById("load").onclick=()=>fileIn.click();
 fileIn.onchange=async()=>{
  const f=fileIn.files[0];if(!f)return;
@@ -1011,7 +1153,7 @@ function clampV(){V.cx=Math.min(2,Math.max(-1,V.cx));V.cy=Math.min(2,Math.max(-1
 const ptr=new Map();let g0=null,dn=null,mv=false,lp=null;
 function tapAt(x,y){
  const n=Date.now();
- if(n-last<350){ui.hidden=!ui.hidden;last=0;return}
+ if(n-last<350){ui.hidden=!ui.hidden;syncPanelToggle();last=0;return}
  last=n;
  if(editing){for(let j=S.length-1;j>=0;j--){if(inside(S[j],x,y)){if(j!=sel)pick(j);break}}}
 }
