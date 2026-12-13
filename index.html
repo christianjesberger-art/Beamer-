@@ -1322,7 +1322,9 @@ async function installOnlineIsf(entry,card,button){
    outputs.forEach(name=>{raw=raw.replace(new RegExp("\\b"+name+"\\b","g"),"gl_FragColor")});
    raw=raw.replace(/^\s*out\s+vec4\s+\w+\s*;\s*$/gm,"");
    raw=raw.replace(/\btexture\s*\(/g,"texture2D(");
-   raw=raw.replace(/\bgl_FragCoord\.xy\b/g,"APP_UV*u_resolution");
+   raw=raw.replace(/\bgl_FragCoord\.xy\b/g,"(APP_UV*u_resolution)");
+   raw=raw.replace(/\bgl_FragCoord\.x\b/g,"(APP_UV.x*u_resolution.x)");
+   raw=raw.replace(/\bgl_FragCoord\.y\b/g,"(APP_UV.y*u_resolution.y)");
   }
   const parsed=parseIsf(raw,entry.name+(entry.source==="audio"?".glsl":".fs")),test=makeProgram(parsed.vs,parsed.fs);
   gl.deleteProgram(test);
