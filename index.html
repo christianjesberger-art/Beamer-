@@ -5,44 +5,101 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Beamer-Mapping</title>
 <style>
-:root{--bg:#000;--panel:#15161a;--line:#2c2e35;--text:#f1efe9;--muted:#9a9ca6;--accent:#ffb020;
- box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root{--bg:#000}}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:manipulation}
+:root{--bg:#090b10;--panel:#141821;--panel2:#1b202b;--line:#2a3240;--text:#f4f6fb;--muted:#929bad;--accent:#ffb52e;--cyan:#4dd7e8;box-sizing:border-box}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:manipulation}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 svg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.h{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid var(--accent);background:rgba(255,176,32,.18);touch-action:none;cursor:grab}
-#ui{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
-#ui[hidden],.h[hidden],svg[hidden]{display:none}
-.row{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
-button{flex:none;font:inherit;font-size:14px;color:var(--text);background:#23252c;border:1px solid var(--line);border-radius:8px;padding:9px 13px}
-button.on{background:var(--accent);color:#1a1200;border-color:var(--accent)}
-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-p{margin:2px 0 0;font-size:12px;color:var(--muted)}
-input{font:inherit;font-size:14px;color:var(--text);background:#0e0f12;border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0;flex:1 1 140px}
-.row[hidden]{display:none}
-#ui{max-height:55vh;overflow-y:auto}
+.h{position:fixed;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;border:3px solid var(--accent);background:rgba(255,181,46,.2);touch-action:none;cursor:grab;z-index:5}
+#topbar{position:fixed;z-index:8;top:env(safe-area-inset-top,0px);left:0;right:0;height:54px;padding:7px 12px;display:flex;align-items:center;gap:10px;background:rgba(10,13,19,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.brand{font-size:15px;font-weight:750;letter-spacing:.2px;white-space:nowrap}.brand span{color:var(--accent)}
+#topbar .spacer{flex:1}
+#topbar button{padding:8px 11px}
+#ui{position:fixed;z-index:7;left:0;right:0;bottom:0;background:rgba(17,21,29,.97);border-top:1px solid var(--line);padding:0 12px calc(10px + env(safe-area-inset-bottom,0px));max-height:54vh;overflow-y:auto;backdrop-filter:blur(16px)}
+#ui[hidden],.h[hidden],svg[hidden],.panel[hidden]{display:none}
+#nav{display:flex;gap:5px;overflow-x:auto;padding:9px 0 8px;border-bottom:1px solid var(--line);scrollbar-width:none}
+#nav button{flex:1;min-width:68px;background:transparent;border-color:transparent;color:var(--muted);padding:9px 7px;font-size:12px}
+#nav button.on{background:#292b2e;color:var(--accent);border-color:#5a4727}
+.panel{padding:10px 0 3px}
+.row{display:flex;gap:8px;overflow-x:auto;padding:3px 0 7px;align-items:center;scrollbar-width:thin}
+button{flex:none;font:inherit;font-size:13px;font-weight:600;color:var(--text);background:#252c38;border:1px solid #343d4c;border-radius:9px;padding:10px 13px;min-height:39px}
+button.on{background:var(--accent);color:#17120a;border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+p{margin:4px 0 1px;font-size:11px;line-height:1.45;color:var(--muted)}
+input{font:inherit;font-size:13px;color:var(--text);background:#0d1118;border:1px solid #343d4c;border-radius:9px;padding:10px 11px;min-width:0;flex:1 1 130px}
+#status{padding:3px 1px 0;min-height:18px}
+.section-title{font-size:11px;font-weight:750;color:var(--muted);letter-spacing:.09em;text-transform:uppercase;padding:2px 2px 6px}
+#sceneRow button{font-size:12px}
+#sceneRow .scene-add{border-style:dashed;color:var(--accent)}
+#mic.on{border-color:var(--cyan);color:var(--cyan);background:#15313a}
+#micSource{border-color:#5a4727}
+@media(min-width:700px){#ui{left:50%;transform:translateX(-50%);width:min(920px,94vw);border:1px solid var(--line);border-radius:16px 16px 0 0}#topbar{padding-left:20px;padding-right:20px}.panel{padding:12px 4px 4px}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <svg id="sv"></svg>
-<div id="ui">
-  <div class="row" id="pr"><input id="pname" placeholder="Projektname" maxlength="30"><button id="psave">Projekt speichern</button><button id="pdel">Projekt löschen</button></div>
-  <div class="row" id="plist" hidden></div>
-  <div class="row" id="trow" hidden><input id="ptxt" placeholder="Text, mit | für neue Zeile" maxlength="60"></div>
-  <div class="row" id="bd"></div>
-  <div class="row" id="sf"></div>
-  <div class="row" id="fx"></div>
-  <div class="row">
-    <button id="edit" class="on">Eckpunkte bearbeiten</button>
-    <button id="reset">Zurücksetzen</button><button id="rv">Ansicht zurücksetzen</button>
-    <button id="mic">Musik: Systemton</button><button id="micSource" hidden>Mikrofon (optional)</button><button id="qual">Qualität: Normal</button><button id="load">Datei laden</button><input type="file" id="file" accept="image/*,video/*" hidden>
-    <button id="full">Vollbild</button>
-    <button id="hide">Menü ausblenden</button>
-  </div>
-  <p>Tippe eine Fläche an, um sie zu wählen, und ziehe die vier Punkte auf ihre Ecken. Doppeltippen blendet das Menü ein oder aus. Mit zwei Fingern zoomst und verschiebst du die Arbeitsfläche (nur im Bearbeiten-Modus).</p>
+<div id="topbar">
+  <div class="brand"><span>BEAMER</span> MAPPING STUDIO</div>
+  <div class="spacer"></div>
+  <button id="full" title="Vollbild">⛶</button>
+  <button id="hide" title="Bedienfeld ausblenden">⌄</button>
 </div>
+<div id="ui">
+  <div id="nav">
+    <button class="on" data-tab="mapping">Mapping</button>
+    <button data-tab="media">Medien</button>
+    <button data-tab="effects">Effekte</button>
+    <button data-tab="audio">Audio</button>
+    <button data-tab="projects">Projekte</button>
+  </div>
+  <section class="panel" data-panel="mapping">
+    <div class="section-title">Projektionsflächen</div>
+    <div class="row" id="sf"></div>
+    <div class="row">
+      <button id="edit" class="on">Eckpunkte bearbeiten</button>
+      <button id="reset">Fläche zurücksetzen</button>
+      <button id="rv">Ansicht zurücksetzen</button>
+    </div>
+    <p>Fläche auswählen und die vier Eckpunkte auf die Projektionsfläche ziehen. Mit zwei Fingern zoomen und verschieben.</p>
+  </section>
+  <section class="panel" data-panel="media" hidden>
+    <div class="section-title">Medienquelle</div>
+    <div class="row">
+      <button id="load">Bild / Video laden</button>
+      <input type="file" id="file" accept="image/*,video/*" hidden>
+    </div>
+    <p>Das gewählte Medium wird der aktuell markierten Projektionsfläche zugewiesen.</p>
+  </section>
+  <section class="panel" data-panel="effects" hidden>
+    <div class="section-title">Effektbibliothek</div>
+    <div class="row" id="fx"></div>
+    <div class="row" id="trow" hidden><input id="ptxt" placeholder="Text, mit | für neue Zeile" maxlength="60"></div>
+    <p>Effekt antippen, um ihn auf der ausgewählten Fläche zu aktivieren.</p>
+  </section>
+  <section class="panel" data-panel="audio" hidden>
+    <div class="section-title">Musikreaktion</div>
+    <div class="row" id="bd"></div>
+    <div class="row">
+      <button id="mic">Musik: Systemton</button>
+      <button id="micSource" hidden>Mikrofon (optional)</button>
+    </div>
+    <p>Systemton ist die Standardquelle. Das Mikrofon wird nur nach eigener Auswahl aktiviert.</p>
+  </section>
+  <section class="panel" data-panel="projects" hidden>
+    <div class="section-title">Projekt speichern und laden</div>
+    <div class="row" id="pr"><input id="pname" placeholder="Projektname" maxlength="30"><button id="psave">Projekt speichern</button><button id="pdel">Projekt löschen</button></div>
+    <div class="row" id="plist" hidden></div>
+    <div class="section-title">Szenen / Ablauf</div>
+    <div class="row" id="sceneRow"><button class="scene-add" id="sceneAdd">+ Szene speichern</button></div>
+    <div class="row">
+      <button id="qual">Qualität: Normal</button>
+    </div>
+  </section>
+  <p id="status">Bereit. Wähle eine Fläche und gestalte deine Projektion.</p>
+</div>
+<canvas id="c"></canvas>
+<svg id="sv"></svg>
 <script>
 const NAMES=["Testbild","Plasma","Gitter","Regenbogen","Kreise","Streifen","Sterne","Feuer","Tunnel","Code-Regen","Neon-Linien","Zauberfunken","Schwebende Kerzen","Sternenhimmel","Burg im Nebel","Eigene Datei","Zauberstab-Spur","Silberner Schleier","Zaubertrank","Gewitter","Dunkler Wald","Runenkreis","Schneenacht","Blaues Feuer","Grünes Feuer","Feuerwerk","Konfetti","Glitzerregen","Neujahrs-Countdown","Eigener Text","Feuerwerk Deluxe"];
 const FS=`precision highp float;
@@ -824,6 +881,47 @@ function endP(e){
 }
 cv.addEventListener("pointerup",endP);cv.addEventListener("pointercancel",endP);
 resize();renderSurf();renderFx();renderP();renderBand();layout();requestAnimationFrame(frame);
+
+
+// Studio-Navigation und Szenenverwaltung
+(()=>{
+ const nav=[...document.querySelectorAll("#nav button")];
+ const panels=[...document.querySelectorAll("[data-panel]")];
+ nav.forEach(b=>b.addEventListener("click",()=>{
+  nav.forEach(x=>x.classList.toggle("on",x===b));
+  panels.forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab);
+ }));
+ const status=document.getElementById("status");
+ const sceneRow=document.getElementById("sceneRow");
+ const sceneKey="beamScenesV1";
+ const getScenes=()=>{try{return JSON.parse(localStorage.getItem(sceneKey))||[]}catch(e){return[]}};
+ const putScenes=a=>{try{localStorage.setItem(sceneKey,JSON.stringify(a))}catch(e){status.textContent="Szenen konnten nicht gespeichert werden."}};
+ const snapshot=()=>S.map(s=>({C:s.C.map(p=>p.slice()),k:s.k,text:s.text||"",band:s.band}));
+ const renderScenes=()=>{
+  sceneRow.querySelectorAll("[data-scene]").forEach(x=>x.remove());
+  getScenes().forEach((sc,i)=>{
+   const b=document.createElement("button");b.dataset.scene="1";b.textContent=sc.name||("Szene "+(i+1));
+   b.onclick=()=>{
+    S.forEach(s=>{if(s.vid)s.vid.pause();gl.deleteTexture(s.tx)});
+    S=(sc.surfaces||[]).map(o=>newSurf(o.C,o.k,0,o.text,o.band));
+    if(!S.length)S=[newSurf()];
+    sel=0;save();pick(0);status.textContent="Szene geladen: "+b.textContent;
+   };
+   sceneRow.insertBefore(b,document.getElementById("sceneAdd"));
+  });
+ };
+ document.getElementById("sceneAdd").onclick=()=>{
+  const a=getScenes();a.push({name:"Szene "+(a.length+1),surfaces:snapshot()});putScenes(a);renderScenes();
+  status.textContent="Szene wurde lokal gespeichert.";
+ };
+ renderScenes();
+ document.getElementById("hide").addEventListener("click",()=>{document.getElementById("ui").hidden=true});
+ document.getElementById("full").addEventListener("click",()=>{const e=document.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen||function(){}).call(e)});
+ document.addEventListener("dblclick",e=>{
+  if(e.target.closest("button,input"))return;
+  document.getElementById("ui").hidden=!document.getElementById("ui").hidden;
+ });
+})();
 
 </script>
 </body>
