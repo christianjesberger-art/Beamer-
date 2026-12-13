@@ -114,7 +114,7 @@ input{font:inherit;font-size:13px;color:var(--text);background:#0d1118;border:1p
 <canvas id="c"></canvas>
 <svg id="sv"></svg>
 <script>
-const NAMES=["Testbild","Plasma","Gitter","Regenbogen","Kreise","Streifen","Sterne","Feuer","Tunnel","Code-Regen","Neon-Linien","Zauberfunken","Schwebende Kerzen","Sternenhimmel","Burg im Nebel","Eigene Datei","Zauberstab-Spur","Silberner Schleier","Zaubertrank","Gewitter","Dunkler Wald","Runenkreis","Schneenacht","Blaues Feuer","Grünes Feuer","Feuerwerk","Konfetti","Glitzerregen","Neujahrs-Countdown","Eigener Text","Feuerwerk Deluxe","Polarlichter","Flüssiges Chrom","Fraktales Universum","Energie-Wirbel","Patronus-Lichtgeist","Zauberduell","Weihnachtsbaum & Lichter","Nordlicht-Weihnacht","Silvester-Fontänen","Mitternachts-Feuerwerk"];
+const NAMES=["Testbild","Plasma","Gitter","Regenbogen","Kreise","Streifen","Sterne","Feuer","Tunnel","Code-Regen","Neon-Linien","Zauberfunken","Schwebende Kerzen","Sternenhimmel","Burg im Nebel","Eigene Datei","Zauberstab-Spur","Silberner Schleier","Zaubertrank","Gewitter","Dunkler Wald","Runenkreis","Schneenacht","Blaues Feuer","Grünes Feuer","Feuerwerk","Konfetti","Glitzerregen","Neujahrs-Countdown","Eigener Text","Feuerwerk Deluxe","Polarlichter","Flüssiges Chrom","Fraktales Universum","Energie-Wirbel","Patronus-Lichtgeist","Zauberduell","Weihnachtsbaum & Lichter","Nordlicht-Weihnacht","Silvester-Fontänen","Mitternachts-Feuerwerk","Winterdorf im Sternenlicht","Kristall-Schneefall","Goldene Weihnachtskugeln","Polarlicht über Eis"];
 const FS=`precision highp float;
 uniform vec2 res;uniform float t,k;uniform mat3 Hi;uniform sampler2D tex;uniform float asp;uniform vec4 au;uniform float am;
 float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -705,6 +705,159 @@ vec3 midnightFireworks(vec2 uv){
  return c;
 }
 
+float pineShape(vec2 uv,vec2 base,float h,float w){
+ vec2 p=vec2(abs(uv.x-base.x),base.y-uv.y);
+ float trunk=1.0-smoothstep(.012,.018,abs(uv.x-base.x))*step(h*.55,p.y)*step(p.y,h);
+ float tree=0.0;
+ for(int j=0;j<4;j++){
+  float fj=float(j);
+  float y=h*(.18+fj*.19);
+  float halfW=w*(1.0-fj*.19);
+  float d=p.x-(halfW*(1.0-p.y/y));
+  float tier=step(y*.56,p.y)*step(p.y,y)* (1.0-smoothstep(-.006,.006,d));
+  tree=max(tree,tier);
+ }
+ return max(tree,trunk);
+}
+vec3 christmasVillage(vec2 uv){
+ vec3 c=mix(vec3(.012,.025,.075),vec3(.11,.17,.29),smoothstep(0.0,1.0,uv.y));
+ float horizon=0.29+0.025*sin(uv.x*8.0)+0.018*sin(uv.x*19.0);
+ c=mix(c,vec3(.035,.075,.105),1.0-smoothstep(.0,.018,uv.y-horizon));
+ float moon=length((uv-vec2(.79,.77))*vec2(1.0,1.05));
+ c+=vec3(.48,.65,.82)*exp(-moon*18.0)*.24;
+ for(int i=0;i<34;i++){
+  float fi=float(i);
+  vec2 p=vec2(hh(vec2(fi,1.7)),.48+.48*hh(vec2(fi,3.2)));
+  float d=length((uv-p)*vec2(1.0,1.4));
+  float tw=.55+.45*sin(t*(.8+hh(vec2(fi,5.)))*1.8+fi*8.);
+  c+=vec3(.66,.8,1.)*exp(-d*850.)*tw*.65;
+ }
+ float house=0.0;
+ for(int i=0;i<5;i++){
+  float fi=float(i),x=.08+fi*.205;
+  float width=.075+hh(vec2(fi,8.))*.035;
+  float height=.12+hh(vec2(fi,9.))*.13;
+  float body=step(abs(uv.x-x),width)*step(horizon+.005,uv.y)*step(uv.y,horizon+height);
+  float roof=step(abs(uv.x-x),width*1.35)*step(uv.y,horizon+height)*step(horizon+height+.075-abs(uv.x-x)*.7,uv.y);
+  float shape=max(body,roof);
+  c=mix(c,vec3(.045,.065,.09),shape);
+  for(int w=0;w<3;w++){
+   float wx=x+(float(w)-1.)*width*.48;
+   float win=step(abs(uv.x-wx),.009)*step(abs(uv.y-(horizon+height*.48)),.014)*body;
+   float glow=.65+.35*sin(t*1.3+fi*4.+float(w));
+   c+=vec3(1.,.53,.17)*win*glow*1.8;
+   c+=vec3(1.,.28,.045)*exp(-length((uv-vec2(wx,horizon+height*.48))*vec2(1.,1.4))*85.)*body*.12;
+  }
+  house=max(house,shape);
+ }
+ for(int i=0;i<7;i++){
+  float fi=float(i),x=.025+fi*.16;
+  float h=.24+.16*hh(vec2(fi,7.));
+  float tree=pineShape(uv,vec2(x,horizon+.015),h,.07);
+  c=mix(c,vec3(.012,.055,.052),tree);
+  float lights=0.;
+  for(int j=0;j<3;j++){
+   float fj=float(j);
+   vec2 q=vec2(x+sin(fj*2.2+uv.y*26.)*.045,horizon+.07+fj*.055);
+   float d=length((uv-q)*vec2(1.,1.4));
+   c+=vec3(1.,.39,.12)*exp(-d*260.)*(.6+.4*sin(t*2.+fi+fj*3.));
+  }
+ }
+ for(int i=0;i<3;i++){
+  float fi=float(i);
+  vec2 p=uv*vec2(28.,15.)*(fi+1.);p.y-=t*(.22+fi*.19);p.x+=sin(t*.22+p.y*.4)*.16;
+  vec2 id=floor(p),f=fract(p)-.5;float h=hh(id+fi*7.);
+  float d=length(f-(vec2(h,hh(id+2.))-.5)*.45);
+  c+=vec3(.78,.88,1.)*smoothstep(.055,.008,d)*step(.48,h)*(.65-.12*fi);
+ }
+ return c;
+}
+float snowCrystal(vec2 p,float scale,float rot){
+ p*=scale;float a=atan(p.y,p.x)+rot;float r=length(p);
+ float sector=mod(a+3.14159265/6.0,3.14159265/3.0)-3.14159265/6.0;
+ float arm=abs(sin(sector))*r;
+ float line=1.0-smoothstep(.012,.027,arm);
+ float end=step(r,.48);
+ float branches=0.;
+ for(int i=0;i<3;i++){
+  float rr=.18+float(i)*.12;
+  float along=abs(r-rr);
+  float side=abs(abs(sector)-.27);
+  branches=max(branches,(1.0-smoothstep(.012,.025,along+side*.22))*step(rr-.1,r));
+ }
+ return max(line*end,branches*step(r,.47));
+}
+vec3 crystalSnow(vec2 uv){
+ vec3 c=mix(vec3(.012,.028,.09),vec3(.08,.18,.3),uv.y);
+ float glow=exp(-length(uv-vec2(.5,.8))*2.2);
+ c+=vec3(.025,.08,.13)*glow;
+ for(int i=0;i<3;i++){
+  float fi=float(i);
+  vec2 p=uv*vec2(8.,5.)*(fi+1.);p.y-=t*(.25+fi*.22);p.x+=sin(t*.35+p.y*.6+fi)*.18;
+  vec2 id=floor(p),f=fract(p)-.5;float h=hh(id+fi*9.);
+  float size=mix(.22,.62,h);
+  float fl=snowCrystal(f-vec2(hh(id+2.),hh(id+4.))*.24,size, h*6.28+t*.08);
+  c+=vec3(.66,.84,1.)*fl*(.35+.18*fi);
+  float dotd=length(f-(vec2(h,hh(id+3.))-.5)*.5);
+  c+=vec3(.8,.92,1.)*exp(-dotd*55.)*step(.52,h)*.18;
+ }
+ for(int i=0;i<24;i++){
+  float fi=float(i);vec2 p=vec2(hh(vec2(fi,3.)),fract(hh(vec2(fi,8.))-t*(.025+.02*hh(vec2(fi,4.)))));
+  float d=length((uv-p)*vec2(1.,1.2));
+  c+=vec3(.8,.92,1.)*exp(-d*180.)*(.4+.6*sin(t*1.5+fi));
+ }
+ return c;
+}
+vec3 goldenOrnaments(vec2 uv){
+ vec3 c=mix(vec3(.012,.018,.045),vec3(.055,.035,.075),uv.y);
+ for(int i=0;i<5;i++){
+  float fi=float(i);
+  vec2 p=vec2(.12+fi*.19,.48+.12*sin(fi*2.4));
+  float rad=.105;
+  vec2 d=uv-p;
+  float r=length(d);
+  float sphere=sqrt(max(.0,1.-dot(d,d)/(rad*rad)));
+  float inside=1.-smoothstep(rad-.002,rad+.002,r);
+  float spec=pow(max(0.,dot(normalize(vec3(d/r,sphere)),normalize(vec3(-.4,.6,.8)))),24.);
+  float band=.5+.5*cos(atan(d.y,d.x)*12.+t*.18+fi);
+  vec3 gold=mix(vec3(.22,.07,.012),vec3(1.,.66,.19),.35+.35*band);
+  gold=mix(gold,vec3(1.,.94,.72),spec*.9);
+  c=mix(c,gold*inside,inside);
+  c+=vec3(1.,.48,.08)*exp(-abs(r-rad)*95.)*.3;
+  float cap=step(abs(d.x),.025)*step(rad-.002,abs(d.y))*step(abs(d.y),rad+.04);
+  c=mix(c,vec3(.82,.59,.22),cap);
+  float highlight=exp(-length((d-vec2(-.035,.04))*vec2(1.,1.4))*55.);
+  c+=vec3(1.,.86,.55)*highlight*.3;
+ }
+ for(int i=0;i<28;i++){
+  float fi=float(i);vec2 p=vec2(hh(vec2(fi,4.)),hh(vec2(fi,5.)));
+  float d=length(uv-p);float tw=.5+.5*sin(t*2.+fi*3.);
+  c+=vec3(1.,.7,.3)*exp(-d*250.)*tw*.28;
+ }
+ return c;
+}
+vec3 winterLights(vec2 uv){
+ vec3 c=vec3(.006,.014,.04)+vec3(.025,.045,.09)*uv.y;
+ float ground=smoothstep(.23,.18,uv.y);
+ c=mix(c,vec3(.025,.055,.075),ground);
+ for(int i=0;i<5;i++){
+  float fi=float(i);
+  float x=.08+fi*.21;
+  float wave=sin(uv.x*5.+t*.25+fi*1.4);
+  float curtain=exp(-pow((uv.x-x-wave*.035)*8.,2.))*smoothstep(.32,.85,uv.y);
+  float rays=.65+.35*sin(uv.y*24.-t*1.1+fi*2.);
+  vec3 aur=mix(vec3(.08,.55,.42),vec3(.22,.45,1.),.5+.5*sin(fi+t*.18));
+  c+=aur*curtain*rays*.48;
+ }
+ for(int i=0;i<3;i++){
+  float fi=float(i);vec2 p=uv*vec2(24.,12.)*(fi+1.);p.y-=t*(.2+fi*.17);
+  vec2 id=floor(p),f=fract(p)-.5;float h=hh(id+fi*6.);
+  float d=length(f-(vec2(h,hh(id+2.))-.5)*.45);
+  c+=vec3(.8,.9,1.)*exp(-d*50.)*step(.5,h)*.18;
+ }
+ return c;
+}
+
 vec3 fx(vec2 uv){
  if(k<.5){
   float e=min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y));
@@ -764,9 +917,12 @@ vec3 fx(vec2 uv){
  }else if(k<37.5){return christmasTree(uv);
  }else if(k<38.5){return winterAurora(uv);
  }else if(k<39.5){return newYearFountains(uv);
- }else{return midnightFireworks(uv);
+ }else if(k<40.5){return midnightFireworks(uv);
+ }else if(k<41.5){return christmasVillage(uv);
+ }else if(k<42.5){return crystalSnow(uv);
+ }else if(k<43.5){return goldenOrnaments(uv);
+ }else{return winterLights(uv);
  }
-}
 void main(){
  vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);
  vec3 q=Hi*vec3(p,1.);
@@ -1026,7 +1182,7 @@ refreshIsf().catch(()=>{document.getElementById("status").textContent="Shader-Bi
 const FX_GROUPS={
  "Alle":null,
  "Zauberwelt":new Set([11,12,14,16,18,21,35,36]),
- "Weihnachten":new Set([12,13,22,37,38]),
+ "Weihnachten":new Set([12,13,22,37,38,41,42,43,44]),
  "Silvester":new Set([25,26,27,28,30,39,40]),
  "Weitere":new Set([0,1,2,3,4,5,6,7,8,9,10,15,17,19,20,23,24,29,31,32,33,34])
 };
