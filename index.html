@@ -674,8 +674,27 @@ function drawTxt(s){
 }
 let au=[0,0,0,0],tm=0,lastMs=0,actx=null,ana=null,fbuf=null,mx=[.05,.05,.05],bavg=0,lastBeat=0,micOn=false;
 let nat=[0,0,0],natOn=false,forceMic=false;
-window.nativeAudio=(b,m,hh2)=>{nat=[b,m,hh2]};
-window.nativeState=(on,msg)=>{natOn=on;const b=document.getElementById("mic");b.textContent=on?(msg&&msg.includes("Mikrofon")?"Musik: Mikrofon":"Musik: Systemton"):"Musik: Systemton";b.classList.toggle("on",on);if(msg)document.querySelector("#ui p").textContent=msg+(on?"":" Tippe erneut, um Systemton erneut zu starten.")};
+let nativeAudioSeen=false;
+window.nativeAudio=(b,m,hh2)=>{
+ nat=[b,m,hh2];
+ if(natOn){
+  nativeAudioSeen=true;
+  const peak=Math.max(b,m,hh2);
+  const status=document.getElementById("status");
+  if(status)status.textContent=peak>0.001
+   ? "Systemton kommt an · Bass "+(b*100).toFixed(1)+" % · Mitten "+(m*100).toFixed(1)+" % · Höhen "+(hh2*100).toFixed(1)+" %"
+   : "Audio-Datenstrom läuft, aber der gemessene Pegel ist nahezu 0.";
+ }
+};
+window.nativeState=(on,msg)=>{
+ natOn=on;
+ const b=document.getElementById("mic");
+ b.textContent=on?(msg&&msg.includes("Mikrofon")?"Musik: Mikrofon":"Musik: Systemton"):"Musik: Systemton";
+ b.classList.toggle("on",on);
+ const status=document.getElementById("status");
+ if(status&&msg)status.textContent=msg+(on?"":" Tippe erneut, um Systemton erneut zu starten.");
+ if(!on){nativeAudioSeen=false;nat=[0,0,0]}
+};
 if(window.Android)document.getElementById("micSource").hidden=false;
 document.getElementById("micSource").onclick=()=>{if(window.Android)Android.startMicrophoneAudio()};
 async function micToggle(btn){
