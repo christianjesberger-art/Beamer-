@@ -5,25 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Beamer-Mapping</title>
 <style>
-:root{--bg:#090b10;--panel:#141821;--panel2:#1b202b;--line:#2a3240;--text:#f4f6fb;--muted:#929bad;--accent:#ffb52e;--cyan:#4dd7e8;box-sizing:border-box}
+:root{--bg:#080d13;--panel:#101923;--panel2:#172330;--line:#2a3a49;--text:#edf4f8;--muted:#91a4b3;--accent:#f4b84b;--cyan:#65d5df;box-sizing:border-box}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:manipulation}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:0}
 svg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .h{position:fixed;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;border:3px solid var(--accent);background:rgba(255,181,46,.2);touch-action:none;cursor:grab;z-index:5}
-#topbar{position:fixed;z-index:8;top:env(safe-area-inset-top,0px);left:0;right:0;height:54px;padding:7px 12px;display:flex;align-items:center;gap:10px;background:rgba(10,13,19,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+#topbar{position:fixed;z-index:8;top:env(safe-area-inset-top,0px);left:0;right:0;height:54px;padding:7px 12px;display:flex;align-items:center;gap:10px;background:linear-gradient(110deg,rgba(8,15,22,.98),rgba(15,27,38,.96));border-bottom:1px solid #304252;box-shadow:0 8px 28px rgba(0,0,0,.22);backdrop-filter:blur(18px)}
 .brand{font-size:15px;font-weight:750;letter-spacing:.2px;white-space:nowrap}.brand span{color:var(--accent)}
 #topbar .spacer{flex:1}
 #topbar button{padding:8px 11px}
-#ui{position:fixed;z-index:7;left:0;right:0;bottom:0;background:rgba(17,21,29,.97);border-top:1px solid var(--line);padding:0 12px calc(10px + env(safe-area-inset-bottom,0px));max-height:54vh;overflow-y:auto;backdrop-filter:blur(16px)}
+#ui{position:fixed;z-index:7;left:0;right:0;bottom:0;background:linear-gradient(160deg,rgba(18,29,40,.98),rgba(9,15,22,.99));border:1px solid #2d4050;border-bottom:0;border-radius:20px 20px 0 0;padding:0 15px calc(12px + env(safe-area-inset-bottom,0px));max-height:62vh;overflow-y:auto;box-shadow:0 -16px 48px rgba(0,0,0,.32);backdrop-filter:blur(20px)}
 #ui[hidden],.h[hidden],svg[hidden],.panel[hidden]{display:none}
 #nav{display:flex;gap:5px;overflow-x:auto;padding:9px 0 8px;border-bottom:1px solid var(--line);scrollbar-width:none}
 #nav button{flex:1;min-width:68px;background:transparent;border-color:transparent;color:var(--muted);padding:9px 7px;font-size:12px}
-#nav button.on{background:#292b2e;color:var(--accent);border-color:#5a4727}
+#nav button.on{background:linear-gradient(135deg,#3b3426,#25333b);color:#ffd27b;border-color:#8b7040;box-shadow:inset 0 0 0 1px rgba(255,210,123,.12)}
 .panel{padding:10px 0 3px}
 .row{display:flex;gap:8px;overflow-x:auto;padding:3px 0 7px;align-items:center;scrollbar-width:thin}
-button{flex:none;font:inherit;font-size:13px;font-weight:600;color:var(--text);background:#252c38;border:1px solid #343d4c;border-radius:9px;padding:10px 13px;min-height:39px}
-button.on{background:var(--accent);color:#17120a;border-color:var(--accent)}
+button{flex:none;font:inherit;font-size:13px;font-weight:650;color:var(--text);background:linear-gradient(180deg,#263746,#1b2935);border:1px solid #3a5061;border-radius:11px;padding:10px 14px;min-height:40px;box-shadow:0 3px 9px rgba(0,0,0,.13);transition:transform .14s ease,border-color .14s ease,background .14s ease}button:active{transform:scale(.975)}
+button.on{background:linear-gradient(135deg,#f7c96d,#e7a936);color:#211708;border-color:#f7c96d;box-shadow:0 4px 15px rgba(244,184,75,.18)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 p{margin:4px 0 1px;font-size:11px;line-height:1.45;color:var(--muted)}
 input{font:inherit;font-size:13px;color:var(--text);background:#0d1118;border:1px solid #343d4c;border-radius:9px;padding:10px 11px;min-width:0;flex:1 1 130px}
@@ -37,7 +37,7 @@ input{font:inherit;font-size:13px;color:var(--text);background:#0d1118;border:1p
 #fx{flex-wrap:wrap;overflow:visible;max-height:22vh;overflow-y:auto}
 #fx button{font-size:11px;padding:8px 10px;min-height:35px}
 #isfList{flex-wrap:wrap;overflow:visible;max-height:14vh;overflow-y:auto}#isfList button{font-size:11px;padding:8px 10px;min-height:35px}#isfList button.active{background:#17343b;border-color:var(--cyan);color:var(--cyan)}
-#isfOnlineTools{display:flex;gap:7px;align-items:center;margin-top:5px}#isfOnlineTools input{min-width:110px}#isfOnlineList{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px;max-height:24vh;overflow-y:auto;padding:5px 1px 8px}#isfOnlineList .shader-card{min-width:0;background:#111720;border:1px solid #303a49;border-radius:10px;overflow:hidden}#isfOnlineList img{display:block;width:100%;height:78px;object-fit:cover;background:#090d14}#isfOnlineList button{width:100%;min-height:36px;border:0;border-radius:0;padding:7px 8px;font-size:11px;white-space:normal;text-align:left}#isfOnlineList small{display:block;padding:0 8px 7px;color:var(--muted);font-size:9px}#isfOnlineList .shader-card.loading{border-color:var(--cyan)}
+#isfSettings{margin:8px 0 12px;padding:13px;border:1px solid #354354;border-radius:14px;background:linear-gradient(145deg,rgba(35,48,62,.72),rgba(17,23,32,.92));box-shadow:0 12px 30px rgba(0,0,0,.18)}#isfSettings .setting-row{display:grid;grid-template-columns:1fr;gap:4px;padding:7px 0}#isfSettings label{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#dce5ef}#isfSettings output{color:var(--cyan);font-variant-numeric:tabular-nums}#isfSettings input[type=range]{width:100%;accent-color:var(--accent);padding:0;min-height:28px;background:transparent}#isfSettings input[type=color]{width:100%;height:38px;flex:auto;padding:3px;border-radius:9px}#isfCustomSettings .setting-row{border-top:1px solid rgba(150,170,190,.12)}#isfCustomSettings input[type=checkbox]{accent-color:var(--accent);width:22px;height:22px;justify-self:end}#isfOnlineTools{display:flex;gap:7px;align-items:center;margin-top:5px}#isfOnlineTools input{min-width:110px}#isfOnlineList{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px;max-height:24vh;overflow-y:auto;padding:5px 1px 8px}#isfOnlineList .shader-card{min-width:0;background:#111720;border:1px solid #303a49;border-radius:10px;overflow:hidden}#isfOnlineList img{display:block;width:100%;height:78px;object-fit:cover;background:#090d14}#isfOnlineList button{width:100%;min-height:36px;border:0;border-radius:0;padding:7px 8px;font-size:11px;white-space:normal;text-align:left}#isfOnlineList small{display:block;padding:0 8px 7px;color:var(--muted);font-size:9px}#isfOnlineList .shader-card.loading{border-color:var(--cyan)}
 @media(min-width:700px){#ui{left:50%;transform:translateX(-50%);width:min(920px,94vw);border:1px solid var(--line);border-radius:16px 16px 0 0}#topbar{padding-left:20px;padding-right:20px}.panel{padding:12px 4px 4px}}
 </style>
 </head>
@@ -81,7 +81,7 @@ input{font:inherit;font-size:13px;color:var(--text);background:#0d1118;border:1p
     <div class="row" id="fxFilters"></div>
     <div class="row" id="fx"></div>
     <div class="row" id="trow" hidden><input id="ptxt" placeholder="Text, mit | für neue Zeile" maxlength="60"></div>
-    <div class="section-title" style="margin-top:10px">ISF Shader-Bibliothek</div><div class="row"><button id="isfImport">＋ Datei importieren (.fs)</button><input type="file" id="isfFile" accept=".fs,.frag,.glsl,.txt,text/plain" hidden><button id="isfClear">Standard-Effekt</button></div><div class="row" id="isfList"></div><div class="section-title" style="margin-top:12px">Online-Bibliothek · ShadersLibrary</div><div id="isfOnlineTools"><button id="isfOnlineLoad">Online-Shader anzeigen</button><input id="isfOnlineSearch" placeholder="Shader suchen …" autocomplete="off"></div><div id="isfOnlineList"></div><p id="isfOnlineStatus">Die Online-Sammlung wird erst auf Wunsch geladen. Antippen lädt und prüft einen Shader; kompatible Shader werden danach lokal gespeichert.</p><p>Quelle: <a href="https://github.com/sophiadigitalart/ShadersLibrary" target="_blank" rel="noopener" style="color:var(--cyan)">Sophia Digital Art · ShadersLibrary</a> · Sammlung unter AGPL-3.0. Einzelne Shadertoy-abgeleitete Shader können zusätzliche Namensnennung und nicht-kommerzielle Nutzungsbedingungen haben. Bitte vor kommerzieller Verwendung die jeweilige Datei-Lizenz prüfen.</p><p>Effekt antippen, um ihn auf der ausgewählten Fläche zu aktivieren.</p>
+    <div class="section-title" style="margin-top:10px">ISF Shader-Bibliothek</div><div class="row"><button id="isfImport">＋ Datei importieren (.fs)</button><input type="file" id="isfFile" accept=".fs,.frag,.glsl,.txt,text/plain" hidden><button id="isfClear">Standard-Effekt</button></div><div class="row" id="isfList"></div><div class="row"><button id="isfSettingsToggle" type="button">⚙ Shader-Einstellungen</button></div><div id="isfSettings" hidden><div class="section-title">Allgemeine Einstellungen</div><div class="setting-row"><label for="isfSpeed">Geschwindigkeit <output id="isfSpeedOut">1,0×</output></label><input id="isfSpeed" type="range" min="0.1" max="3" step="0.1" value="1"></div><div class="setting-row"><label for="isfScale">Skalierung <output id="isfScaleOut">1,0×</output></label><input id="isfScale" type="range" min="0.25" max="3" step="0.05" value="1"></div><div class="setting-row"><label for="isfTint">Farbton</label><input id="isfTint" type="color" value="#ffffff"></div><div class="section-title">Shader-spezifische Regler</div><div id="isfCustomSettings"></div><p id="isfNoCustom">Dieser Shader bietet keine eigenen Regler. Geschwindigkeit, Skalierung und Farbton funktionieren trotzdem.</p></div><div class="section-title" style="margin-top:12px">Online-Bibliothek · ShadersLibrary</div><div id="isfOnlineTools"><button id="isfOnlineLoad">Online-Shader anzeigen</button><input id="isfOnlineSearch" placeholder="Shader suchen …" autocomplete="off"></div><div id="isfOnlineList"></div><p id="isfOnlineStatus">Die Online-Sammlung wird erst auf Wunsch geladen. Antippen lädt und prüft einen Shader; kompatible Shader werden danach lokal gespeichert.</p><p>Quelle: <a href="https://github.com/sophiadigitalart/ShadersLibrary" target="_blank" rel="noopener" style="color:var(--cyan)">Sophia Digital Art · ShadersLibrary</a> · Sammlung unter AGPL-3.0. Einzelne Shadertoy-abgeleitete Shader können zusätzliche Namensnennung und nicht-kommerzielle Nutzungsbedingungen haben. Bitte vor kommerzieller Verwendung die jeweilige Datei-Lizenz prüfen.</p><p>Effekt antippen, um ihn auf der ausgewählten Fläche zu aktivieren.</p>
   </section>
   <section class="panel" data-panel="audio" hidden>
     <div class="section-title">Musikreaktion</div>
@@ -971,15 +971,15 @@ function mkTex(){
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  return x;
 }
-function newSurf(c,k,n,text,band,isfId){return{C:c||(n?defBox(n):DEF.map(a=>a.slice())),k:k||0,tx:mkTex(),vid:null,has:false,text:text||"",band:band==null?3:band,tm:0,isfId:isfId||""}}
+function newSurf(c,k,n,text,band,isfId,isfParams){return{C:c||(n?defBox(n):DEF.map(a=>a.slice())),k:k||0,tx:mkTex(),vid:null,has:false,text:text||"",band:band==null?3:band,tm:0,isfId:isfId||"",isfParams:isfParams&&typeof isfParams==="object"?isfParams:{}}}
 let S=[],sel=0,editing=true;
 let V={z:1,cx:.5,cy:.5};const ID={z:1,cx:.5,cy:.5};
 function vw(){return editing?V:ID}
 function toS(p){const v=vw();return[(p[0]-v.cx)*v.z+.5,(p[1]-v.cy)*v.z+.5]}
 function toW(x,y){const v=vw();return[(x-.5)/v.z+v.cx,(y-.5)/v.z+v.cy]}
-try{const s=JSON.parse(localStorage.getItem("mapS"));if(Array.isArray(s)&&s.length)S=s.slice(0,MAXS).map(o=>newSurf(o.C,o.k==15?0:o.k,0,o.text,o.band,o.isfId))}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("mapS"));if(Array.isArray(s)&&s.length)S=s.slice(0,MAXS).map(o=>newSurf(o.C,o.k==15?0:o.k,0,o.text,o.band,o.isfId,o.isfParams))}catch(e){}
 if(!S.length)S=[newSurf()];
-function save(){try{localStorage.setItem("mapS",JSON.stringify(S.map(s=>({C:s.C,k:s.k,text:s.text,band:s.band,isfId:s.isfId||""}))))}catch(e){}}
+function save(){try{localStorage.setItem("mapS",JSON.stringify(S.map(s=>({C:s.C,k:s.k,text:s.text,band:s.band,isfId:s.isfId||"",isfParams:s.isfParams||{}}))))}catch(e){}}
 // Quadrat (0,0)(1,0)(1,1)(0,1) -> Viereck P (Heckbert)
 function homography(P){
  const[x0,y0,x1,y1,x2,y2,x3,y3]=[P[0][0],P[0][1],P[1][0],P[1][1],P[2][0],P[2][1],P[3][0],P[3][1]];
@@ -1094,7 +1094,7 @@ function frame(ms){
   if(s.vid&&s.k==15&&s.vid.readyState>=2)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s.vid);
   else if(s.k==28||s.k==29){drawTxt(s);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,txc);}
   const r=inv(homography(s.C.map(p=>{const q=toS(p);return[q[0]*W,q[1]*Hh]})));
-  if(custom){const hm=inv(homography(s.C.map(p=>{const q=toS(p);return[q[0]*W,q[1]*Hh]})));const hl=getU("Hi");if(hl)gl.uniformMatrix3fv(hl,false,[hm[0],hm[3],hm[6],hm[1],hm[4],hm[7],hm[2],hm[5],hm[8]]);const loc=getU("RENDERSIZE");if(loc)gl.uniform2f(loc,W,Hh);const tl=getU("TIME");if(tl)gl.uniform1f(tl,s.tm);const dl=getU("TIMEDELTA");if(dl)gl.uniform1f(dl,gdt);const fl=getU("FRAMEINDEX");if(fl)gl.uniform1i(fl,Math.floor(ms/16));const pl=getU("PASSINDEX");if(pl)gl.uniform1i(pl,0);const al=getU("AUDIO");if(al)gl.uniform4f(al,lv[0],lv[1],lv[2],bt[3]);(custom.meta.INPUTS||[]).forEach(input=>{const ul=getU(input.NAME);if(!ul)return;const v=input.DEFAULT,type=String(input.TYPE||"").toUpperCase();if(type==="FLOAT"||type==="ANGLE")gl.uniform1f(ul,Number(v)||0);else if(type==="BOOL"||type==="LONG")gl.uniform1i(ul,Number(v)||0);else if(type==="POINT2D"&&Array.isArray(v))gl.uniform2f(ul,Number(v[0])||0,Number(v[1])||0);else if(type==="COLOR"&&Array.isArray(v))gl.uniform4f(ul,Number(v[0])||0,Number(v[1])||0,Number(v[2])||0,Number(v[3]==null?1:v[3]))})}else gl.uniformMatrix3fv(U("Hi"),false,[r[0],r[3],r[6],r[1],r[4],r[7],r[2],r[5],r[8]]);
+  if(custom){const hm=inv(homography(s.C.map(p=>{const q=toS(p);return[q[0]*W,q[1]*Hh]})));const hl=getU("Hi");if(hl)gl.uniformMatrix3fv(hl,false,[hm[0],hm[3],hm[6],hm[1],hm[4],hm[7],hm[2],hm[5],hm[8]]);const loc=getU("RENDERSIZE");if(loc)gl.uniform2f(loc,W,Hh);const params=s.isfParams||{};const tl=getU("TIME");if(tl)gl.uniform1f(tl,s.tm*(Number(params._speed)||1));const scl=getU("APP_SCALE");if(scl)gl.uniform1f(scl,Number(params._scale)||1);const tint=getU("APP_TINT");if(tint){const tc=params._tint||[1,1,1];gl.uniform3f(tint,Number(tc[0])||0,Number(tc[1])||0,Number(tc[2])||0)}const dl=getU("TIMEDELTA");if(dl)gl.uniform1f(dl,gdt);const fl=getU("FRAMEINDEX");if(fl)gl.uniform1i(fl,Math.floor(ms/16));const pl=getU("PASSINDEX");if(pl)gl.uniform1i(pl,0);const al=getU("AUDIO");if(al)gl.uniform4f(al,lv[0],lv[1],lv[2],bt[3]);(custom.meta.INPUTS||[]).forEach(input=>{const ul=getU(input.NAME);if(!ul)return;const v=params[input.NAME]!==undefined?params[input.NAME]:input.DEFAULT,type=String(input.TYPE||"").toUpperCase();if(type==="FLOAT"||type==="ANGLE")gl.uniform1f(ul,Number(v)||0);else if(type==="BOOL"||type==="LONG")gl.uniform1i(ul,Number(v)||0);else if(type==="POINT2D"&&Array.isArray(v))gl.uniform2f(ul,Number(v[0])||0,Number(v[1])||0);else if(type==="COLOR"&&Array.isArray(v))gl.uniform4f(ul,Number(v[0])||0,Number(v[1])||0,Number(v[2])||0,Number(v[3]==null?1:v[3]))})}else gl.uniformMatrix3fv(U("Hi"),false,[r[0],r[3],r[6],r[1],r[4],r[7],r[2],r[5],r[8]]);
   const P2=s.C.map(p=>{const q=toS(p);return[q[0]*W,q[1]*Hh]}),dl=(a,b)=>Math.hypot(P2[a][0]-P2[b][0],P2[a][1]-P2[b][1]);
   if(!custom)gl.uniform1f(U("asp"),Math.min(5,Math.max(.2,((dl(0,1)+dl(3,2))/2)/Math.max(1,(dl(0,3)+dl(1,2))/2))));
   const Lb=s.band==4?0:lv[s.band],Bb=s.band==4?0:bt[s.band];s.tm+=gdt*(1+Lb*1.2);
@@ -1164,20 +1164,58 @@ function parseIsf(raw,name){
  if(!/void\s+main\s*\(/.test(src))throw new Error("Kein main()- oder mainImage()-Einstieg gefunden.");
  const nl=String.fromCharCode(10);
  const head="precision highp float;"+nl+
- "uniform vec2 RENDERSIZE;uniform float TIME;uniform float TIMEDELTA;uniform int FRAMEINDEX;uniform int PASSINDEX;uniform vec4 AUDIO;uniform mat3 Hi;"+nl+
+ "uniform vec2 RENDERSIZE;uniform float TIME;uniform float TIMEDELTA;uniform int FRAMEINDEX;uniform int PASSINDEX;uniform vec4 AUDIO;uniform mat3 Hi;uniform float APP_SCALE;uniform vec3 APP_TINT;"+nl+
  "#define iResolution vec3(RENDERSIZE,1.0)"+nl+"#define iTime TIME"+nl;
  src=src.replace(/void\s+main\s*\(\s*(?:void\s*)?\)\s*\{/,
- "void main(){vec3 _isfQ=Hi*vec3(gl_FragCoord.x,RENDERSIZE.y-gl_FragCoord.y,1.0);if(_isfQ.z<=0.0)discard;vec2 isf_FragNormCoord=_isfQ.xy/_isfQ.z;if(any(lessThan(isf_FragNormCoord,vec2(0.0)))||any(greaterThan(isf_FragNormCoord,vec2(1.0))))discard;");
+ "void main(){vec3 _isfQ=Hi*vec3(gl_FragCoord.x,RENDERSIZE.y-gl_FragCoord.y,1.0);if(_isfQ.z<=0.0)discard;vec2 isf_FragNormCoord=_isfQ.xy/_isfQ.z;if(any(lessThan(isf_FragNormCoord,vec2(0.0)))||any(greaterThan(isf_FragNormCoord,vec2(1.0))))discard;isf_FragNormCoord=(isf_FragNormCoord-0.5)/max(APP_SCALE,0.01)+0.5;");
+ src=src.replace(/void main\\(\\)\\s*\\{/,"void isfUserMain(){");
+ src+="\\nvoid main(){isfUserMain();gl_FragColor.rgb*=APP_TINT;}\\n";
  if(!/precision\s+(?:lowp|mediump|highp)\s+float/.test(src))src=head+src;
  else src=src.replace(/precision\s+(?:lowp|mediump|highp)\s+float\s*;/,head);
  const vs="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
  return {name:name.replace(/\.(fs|frag|glsl|txt)$/i,"").slice(0,48),source:raw,meta,vs,fs:src};
 }
+
+const isfSettings=document.getElementById("isfSettings"),isfCustomSettings=document.getElementById("isfCustomSettings");
+document.getElementById("isfSettingsToggle").onclick=()=>{if(!S[sel].isfId){document.getElementById("status").textContent="Bitte zuerst einen ISF-Shader auswählen.";return}isfSettings.hidden=!isfSettings.hidden;renderIsfSettings()};
+function rgbHex(v){const a=Array.isArray(v)?v:[1,1,1];return "#"+a.slice(0,3).map(x=>Math.round(Math.max(0,Math.min(1,Number(x)||0))*255).toString(16).padStart(2,"0")).join("")}
+function hexRgb(v){return [1,3,5].map(i=>parseInt(v.slice(i,i+2),16)/255)}
+function renderIsfSettings(){
+ const s=S[sel],item=isfShaders.find(x=>x.id===s.isfId),meta=item&&item.meta||{},inputs=meta.INPUTS||[];
+ isfSettings.hidden=!s.isfId;if(!s.isfId)return;s.isfParams=s.isfParams||{};const p=s.isfParams;
+ const speed=document.getElementById("isfSpeed"),scale=document.getElementById("isfScale"),tint=document.getElementById("isfTint");
+ speed.value=p._speed==null?1:p._speed;scale.value=p._scale==null?1:p._scale;tint.value=rgbHex(p._tint||[1,1,1]);
+ document.getElementById("isfSpeedOut").textContent=Number(speed.value).toFixed(1).replace(".",",")+"×";
+ document.getElementById("isfScaleOut").textContent=Number(scale.value).toFixed(2).replace(".",",")+"×";
+ isfCustomSettings.innerHTML="";let count=0;
+ const addRange=(parent,label,value,min,max,step,onValue)=>{
+  const wrap=document.createElement("div");wrap.className="setting-row";const lab=document.createElement("label"),name=document.createElement("span"),out=document.createElement("output"),input=document.createElement("input");
+  name.textContent=label;out.textContent=Number(value).toFixed(2).replace(".",",");lab.append(name,out);input.type="range";input.min=min;input.max=max;input.step=step;input.value=value;
+  input.oninput=()=>{const v=Number(input.value);out.textContent=v.toFixed(2).replace(".",",");onValue(v);save()};wrap.append(lab,input);parent.appendChild(wrap);count++;
+ };
+ speed.oninput=()=>{p._speed=Number(speed.value);document.getElementById("isfSpeedOut").textContent=Number(speed.value).toFixed(1).replace(".",",")+"×";save()};
+ scale.oninput=()=>{p._scale=Number(scale.value);document.getElementById("isfScaleOut").textContent=Number(scale.value).toFixed(2).replace(".",",")+"×";save()};
+ tint.oninput=()=>{p._tint=hexRgb(tint.value);save()};
+ inputs.forEach(input=>{
+  const type=String(input.TYPE||"").toUpperCase(),key=input.NAME,label=input.LABEL||key,def=input.DEFAULT;if(!key)return;
+  if(type==="FLOAT"||type==="ANGLE"||type==="LONG"){
+   const min=input.MIN==null?0:Number(input.MIN),max=input.MAX==null?(type==="ANGLE"?6.283:1):Number(input.MAX),step=input.STEP==null?(type==="LONG"?1:.01):Number(input.STEP);
+   addRange(isfCustomSettings,label,p[key]==null?(Number(def)||0):p[key],min,max,step,v=>p[key]=v);
+  }else if(type==="BOOL"){
+   const wrap=document.createElement("div");wrap.className="setting-row";const lab=document.createElement("label"),name=document.createElement("span"),cb=document.createElement("input");name.textContent=label;cb.type="checkbox";cb.checked=p[key]==null?!!def:!!p[key];cb.onchange=()=>{p[key]=cb.checked?1:0;save()};lab.append(name,cb);wrap.appendChild(lab);isfCustomSettings.appendChild(wrap);count++;
+  }else if(type==="COLOR"&&Array.isArray(def)){
+   const wrap=document.createElement("div");wrap.className="setting-row";const lab=document.createElement("label"),name=document.createElement("span"),col=document.createElement("input");name.textContent=label;col.type="color";col.value=rgbHex(p[key]||def);col.oninput=()=>{const rgb=hexRgb(col.value);p[key]=[rgb[0],rgb[1],rgb[2],def[3]==null?1:def[3]];save()};lab.appendChild(name);wrap.append(lab,col);isfCustomSettings.appendChild(wrap);count++;
+  }else if(type==="POINT2D"&&Array.isArray(def)){
+   const val=p[key]||def;addRange(isfCustomSettings,label+" · X",val[0],0,1,.01,v=>p[key]=[v,Number((p[key]||def)[1])]);addRange(isfCustomSettings,label+" · Y",val[1],0,1,.01,v=>p[key]=[Number((p[key]||def)[0]),v]);
+  }
+ });
+ document.getElementById("isfNoCustom").hidden=count>0;
+}
 async function compileIsf(item){if(isfPrograms[item.id])return;const p=makeProgram(item.vs,item.fs);isfPrograms[item.id]={program:p,name:item.name,meta:item.meta||{}}}
-async function refreshIsf(){const row=document.getElementById("isfList");row.innerHTML="";const items=await isfStore("readonly",st=>st.getAll());isfShaders.splice(0,isfShaders.length,...(items||[]));for(const item of isfShaders){try{await compileIsf(item)}catch(e){continue}const b=document.createElement("button");b.textContent=item.name;b.classList.toggle("active",S[sel].isfId===item.id);b.onclick=()=>{S[sel].isfId=item.id;save();renderFx();refreshIsf();document.getElementById("status").textContent="ISF-Shader aktiv: "+item.name};row.appendChild(b)}}
+async function refreshIsf(){const row=document.getElementById("isfList");row.innerHTML="";const items=await isfStore("readonly",st=>st.getAll());isfShaders.splice(0,isfShaders.length,...(items||[]));for(const item of isfShaders){try{await compileIsf(item)}catch(e){continue}const b=document.createElement("button");b.textContent=item.name;b.classList.toggle("active",S[sel].isfId===item.id);b.onclick=()=>{S[sel].isfId=item.id;S[sel].isfParams=S[sel].isfParams||{};save();renderFx();refreshIsf();renderIsfSettings();document.getElementById("status").textContent="ISF-Shader aktiv: "+item.name};row.appendChild(b)}}
 document.getElementById("isfImport").onclick=()=>document.getElementById("isfFile").click();
-document.getElementById("isfFile").onchange=async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{if(file.size>512*1024)throw new Error("Datei größer als 512 KB.");const parsed=parseIsf(await file.text(),file.name),id="isf_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7),item={...parsed,id},test=makeProgram(item.vs,item.fs);gl.deleteProgram(test);await isfStore("readwrite",st=>st.put(item));await refreshIsf();S[sel].isfId=id;save();renderFx();document.getElementById("status").textContent="Shader importiert und aktiviert: "+item.name}catch(err){document.getElementById("status").textContent="Shader nicht importiert: "+(err.message||"Fehler")}e.target.value=""};
-document.getElementById("isfClear").onclick=()=>{S[sel].isfId="";save();renderFx();refreshIsf();document.getElementById("status").textContent="Standard-Effekt aktiviert."};
+document.getElementById("isfFile").onchange=async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{if(file.size>512*1024)throw new Error("Datei größer als 512 KB.");const parsed=parseIsf(await file.text(),file.name),id="isf_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7),item={...parsed,id},test=makeProgram(item.vs,item.fs);gl.deleteProgram(test);await isfStore("readwrite",st=>st.put(item));await refreshIsf();S[sel].isfId=id;S[sel].isfParams={};save();renderFx();renderIsfSettings();document.getElementById("status").textContent="Shader importiert und aktiviert: "+item.name}catch(err){document.getElementById("status").textContent="Shader nicht importiert: "+(err.message||"Fehler")}e.target.value=""};
+document.getElementById("isfClear").onclick=()=>{S[sel].isfId="";save();renderFx();refreshIsf();renderIsfSettings();document.getElementById("status").textContent="Standard-Effekt aktiviert."};
 const ISF_ONLINE_API="https://api.github.com/repos/sophiadigitalart/ShadersLibrary/git/trees/master?recursive=1";
 const ISF_ONLINE_RAW="https://raw.githubusercontent.com/sophiadigitalart/ShadersLibrary/master/";
 let onlineIsfEntries=[];
@@ -1216,7 +1254,7 @@ async function installOnlineIsf(entry,card,button){
   gl.deleteProgram(test);
   const id="isf_online_"+entry.name.replace(/[^a-z0-9_-]/gi,"_")+"_"+Date.now().toString(36);
   const item={...parsed,id,sourceUrl:ISF_ONLINE_RAW+entry.path,licenseUrl:"https://github.com/sophiadigitalart/ShadersLibrary/blob/master/"+entry.path};
-  await isfStore("readwrite",st=>st.put(item));await refreshIsf();S[sel].isfId=id;save();renderFx();
+  await isfStore("readwrite",st=>st.put(item));await refreshIsf();S[sel].isfId=id;S[sel].isfParams={};save();renderFx();renderIsfSettings();
   status.textContent=entry.name+" wurde geladen, erfolgreich geprüft und auf Fläche "+(sel+1)+" aktiviert.";
   button.textContent="✓ Geladen";button.disabled=false;
  }catch(err){status.textContent=entry.name+": "+(err.message||"Shader nicht kompatibel.");button.textContent="Nicht kompatibel";button.disabled=false}
@@ -1246,12 +1284,12 @@ function renderFxFilters(){
  const row=document.getElementById("fxFilters");row.innerHTML="";
  Object.keys(FX_GROUPS).forEach(name=>{
   const b=document.createElement("button");b.textContent=name;b.classList.toggle("on",name===fxCategory);
-  b.onclick=()=>{fxCategory=name;renderFxFilters();renderFxList();renderFx()};
+  b.onclick=()=>{fxCategory=name;renderFxFilters();renderFxList();renderIsfSettings();renderFx()};
   row.appendChild(b);
  });
 }
 function renderFx(){[...fxRow.children].forEach(x=>{const active=!S[sel].isfId&&Number(x.dataset.effect)===S[sel].k;x.classList.toggle("on",active);x.setAttribute("aria-pressed",String(active))});const e=S[sel].k==29&&!S[sel].isfId;trow.hidden=!e;if(e)ptxt.value=S[sel].text||"";document.getElementById("isfClear").disabled=!S[sel].isfId}
-function pick(i){sel=i;renderSurf();renderFx();renderBand();layout()}
+function pick(i){sel=i;renderSurf();renderFx();renderBand();layout();renderIsfSettings()}
 renderFxFilters();renderFxList();
 const eb=document.getElementById("edit");
 eb.onclick=()=>{editing=!editing;eb.classList.toggle("on",editing);layout()};
@@ -1295,7 +1333,7 @@ function loadP(n){
 }
 document.getElementById("psave").onclick=()=>{
  const n=pname.value.trim();if(!n)return;
- const P=getP();P[n]=S.map(s=>({C:s.C.map(p=>p.slice()),k:s.k==15?0:s.k,text:s.text||"",band:s.band,isfId:s.isfId||""}));setP(P);curP=n;renderP();
+ const P=getP();P[n]=S.map(s=>({C:s.C.map(p=>p.slice()),k:s.k==15?0:s.k,text:s.text||"",band:s.band,isfId:s.isfId||"",isfParams:s.isfParams||{}}));setP(P);curP=n;renderP();
 };
 document.getElementById("pdel").onclick=()=>{const P=getP();if(curP&&P[curP]){delete P[curP];setP(P);curP="";pname.value="";renderP()}};
 ptxt.addEventListener("input",()=>{S[sel].text=ptxt.value;save()});
