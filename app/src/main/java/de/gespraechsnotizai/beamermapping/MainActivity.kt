@@ -33,6 +33,7 @@ class MainActivity : Activity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var projectionManager: MediaProjectionManager? = null
     private var mediaProjection: MediaProjection? = null
+    private var projectionCallback: MediaProjection.Callback? = null
     private var audioRecord: AudioRecord? = null
     @Volatile private var captureRunning = false
     private var captureThread: Thread? = null
@@ -162,10 +163,31 @@ class MainActivity : Activity() {
         if (requestCode == REQUEST_CAPTURE) {
             if (resultCode == RESULT_OK && data != null) {
                 try {
-                    mediaProjection = projectionManager?.getMediaProjection(resultCode, data)
+                    val projection = projectionManager?.getMediaProjection(resultCode, data)
+                    if (projection == null) {
+                        sendNativeState(false, "Android hat keine Systemton-Freigabe erteilt. Bitte erneut versuchen.")
+                        return
+                    }
+                    mediaProjection = projection
+                    val callback = object : MediaProjection.Callback() {
+                        override fun onStop() {
+                            captureRunning = false
+                            try { audioRecord?.stop() } catch (_: Exception) {}
+                            try { audioRecord?.release() } catch (_: Exception) {}
+                            audioRecord = null
+                            mediaProjection = null
+                            projectionCallback = null
+                            sendNativeState(false, "Die Android-Systemton-Freigabe wurde beendet. Tippe erneut auf Systemton.")
+                        }
+                    }
+                    projectionCallback = callback
+                    projection.registerCallback(callback, mainHandler)
                     startPlaybackCapture()
-                } catch (_: Exception) { sendNativeState(false, "System-Audio konnte nicht gestartet werden.") }
-            } else sendNativeState(false, "System-Audio-Freigabe wurde abgebrochen.")
+                } catch (e: Exception) {
+                    stopSystemAudio()
+                    sendNativeState(false, "Systemton-Start fehlgeschlagen: " + (e.message ?: "Android-Audiozugriff nicht verfügbar."))
+                }
+            } else sendNativeState(false, "Systemton-Freigabe wurde abgebrochen. Ohne diese Android-Freigabe ist direkter Audiozugriff nicht möglich.")
         }
     }
 
@@ -181,10 +203,11 @@ class MainActivity : Activity() {
             return
         }
         try {
+            // Android erlaubt Playback-Capture nur für freigegebene Medien-/Spiel-Audioquellen.
+            // Mikrofon und Bild-/Videoinhalte werden dabei nicht aufgezeichnet.
             val config = android.media.AudioPlaybackCaptureConfiguration.Builder(projection)
                 .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
                 .addMatchingUsage(AudioAttributes.USAGE_GAME)
-                .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
                 .build()
             val format = AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                 .setSampleRate(sampleRate).setChannelMask(AudioFormat.CHANNEL_IN_MONO).build()
@@ -204,10 +227,12 @@ class MainActivity : Activity() {
                 return
             }
             audioRecord = recorder
-            startCaptureReader(recorder)
-            sendNativeState(true, "Systemton wird direkt vom Android-Gerät erfasst.")
-        } catch (_: Exception) {
-            sendNativeState(false, "Systemton konnte nicht abgegriffen werden. Manche Musik-Apps blockieren die Audioaufnahme.")
+            startCaptureReader(recorder, true)
+            sendNativeState(true, "Systemton-Verbindung steht. Warte auf Musik ...")
+        } catch (e: Exception) {
+            stopSystemAudio()
+            val detail = e.message?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""
+            sendNativeState(false, "Systemton konnte nicht gestartet werden$detail. Manche Musik-Apps erlauben keine Audioaufnahme.")
         }
     }
 
@@ -236,24 +261,49 @@ class MainActivity : Activity() {
                 return
             }
             audioRecord = recorder
-            startCaptureReader(recorder)
+            startCaptureReader(recorder, false)
             sendNativeState(true, "Mikrofon aktiv (manuell ausgewählt).")
         } catch (_: Exception) {
             sendNativeState(false, "Mikrofon konnte nicht gestartet werden. Bitte Berechtigung prüfen.")
         }
     }
 
-    private fun startCaptureReader(recorder: AudioRecord) {
+    private fun startCaptureReader(recorder: AudioRecord, isSystemAudio: Boolean) {
         captureRunning = true
         captureThread = Thread {
             val samples = ShortArray(fftSize)
+            val startedAt = android.os.SystemClock.elapsedRealtime()
+            var receivedSound = false
+            var lastStatusAt = startedAt
+            var readFailure = 0
             while (captureRunning) {
                 var offset = 0
                 while (offset < samples.size && captureRunning) {
-                    val count = recorder.read(samples, offset, samples.size - offset)
-                    if (count > 0) offset += count else break
+                    val count = recorder.read(samples, offset, samples.size - offset, AudioRecord.READ_BLOCKING)
+                    if (count > 0) {
+                        offset += count
+                    } else {
+                        if (count < 0) readFailure = count
+                        break
+                    }
                 }
                 if (offset == samples.size && captureRunning) {
+                    var peak = 0
+                    for (sample in samples) peak = maxOf(peak, kotlin.math.abs(sample.toInt()))
+                    if (isSystemAudio && !receivedSound && peak > 80) {
+                        receivedSound = true
+                        mainHandler.post {
+                            if (captureRunning) sendNativeState(true, "Systemton wird direkt erfasst. Musikreaktion ist aktiv.")
+                        }
+                    }
+                    if (isSystemAudio && !receivedSound &&
+                        android.os.SystemClock.elapsedRealtime() - startedAt > 5000 &&
+                        android.os.SystemClock.elapsedRealtime() - lastStatusAt > 5000) {
+                        lastStatusAt = android.os.SystemClock.elapsedRealtime()
+                        mainHandler.post {
+                            if (captureRunning) sendNativeState(true, "Systemton-Verbindung steht, aber es kommt noch kein Ton an. Starte Musik oder prüfe, ob die Musik-App Audioaufnahme erlaubt.")
+                        }
+                    }
                     val v = calculateBands(samples)
                     mainHandler.post {
                         if (captureRunning) webView.evaluateJavascript(
@@ -261,10 +311,17 @@ class MainActivity : Activity() {
                         )
                     }
                 } else if (captureRunning) {
+                    if (readFailure < 0) {
+                        captureRunning = false
+                        mainHandler.post {
+                            stopSystemAudio()
+                            sendNativeState(false, "Android hat den Audio-Datenstrom beendet (Fehler $readFailure). Bitte Systemton erneut starten.")
+                        }
+                    }
                     break
                 }
             }
-        }.apply { name = "BeamerAudioCapture"; start() }
+        }.apply { name = if (isSystemAudio) "BeamerSystemAudioCapture" else "BeamerMicrophoneCapture"; start() }
     }
 
     private fun calculateBands(samples: ShortArray): DoubleArray {
@@ -330,8 +387,14 @@ class MainActivity : Activity() {
         try { audioRecord?.release() } catch (_: Exception) {}
         audioRecord = null
         captureThread = null
-        try { mediaProjection?.stop() } catch (_: Exception) {}
+        val projection = mediaProjection
+        val callback = projectionCallback
+        projectionCallback = null
         mediaProjection = null
+        if (projection != null) {
+            try { if (callback != null) projection.unregisterCallback(callback) } catch (_: Exception) {}
+            try { projection.stop() } catch (_: Exception) {}
+        }
         sendNativeState(false, "")
     }
 
