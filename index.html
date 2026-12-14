@@ -1135,7 +1135,7 @@ function frame(ms){
 const sv=document.getElementById("sv"),ui=document.getElementById("ui");
 const sfRow=document.getElementById("sf"),fxRow=document.getElementById("fx"),fileIn=document.getElementById("file");
 const trow=document.getElementById("trow"),ptxt=document.getElementById("ptxt");
-let activeCorner=-1,activePointer=null;
+let activeCorner=-1,activePointer=null,activeTab="mapping";
 const hs=[0,1,2,3].map(i=>{
  const d=document.createElement("div");d.className="h";d.setAttribute("role","slider");d.setAttribute("aria-label","Projektions-Eckpunkt "+(i+1));document.body.appendChild(d);
  d.addEventListener("pointerdown",e=>{activeCorner=i;activePointer=e.pointerId;d.classList.add("dragging");try{d.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();e.stopPropagation()});
@@ -1156,10 +1156,10 @@ addEventListener("pointerup",endCorner);
 addEventListener("pointercancel",endCorner);
 function layout(){
  const s=S[sel],col=COLS[sel%COLS.length];
- const rect=cv.getBoundingClientRect();hs.forEach((d,i)=>{const q=toS(s.C[i]);d.style.left=(rect.left+q[0]*rect.width)+"px";d.style.top=(rect.top+q[1]*rect.height)+"px";d.style.borderColor=col;d.style.background=col+"2e";d.hidden=!editing});
+ const rect=cv.getBoundingClientRect();hs.forEach((d,i)=>{const q=toS(s.C[i]);d.style.left=(rect.left+q[0]*rect.width)+"px";d.style.top=(rect.top+q[1]*rect.height)+"px";d.style.borderColor=col;d.style.background=col+"2e";d.hidden=!editing||activeTab!=="mapping"});
  sv.innerHTML=S.map((q,j)=>shapeSvg(q,j)).join("");
  if(editing&&V.z<.999){const a=toS([0,0]),b=toS([1,1]);sv.innerHTML+='<rect x="'+a[0]*innerWidth+'" y="'+a[1]*innerHeight+'" width="'+(b[0]-a[0])*innerWidth+'" height="'+(b[1]-a[1])*innerHeight+'" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="2 6"/>'}
- sv.hidden=!editing;
+ sv.hidden=!editing||activeTab!=="mapping";
 }
 function renderSurf(){
  sfRow.innerHTML="";
@@ -1233,7 +1233,7 @@ function audioSourceValue(source){
 }
 function audioMod(params,key){
  const map=params&&params._react&&params._react[key];if(!map||!map.source||map.source==="off")return 0;
- return Math.max(0,Math.min(1.5,audioSourceValue(map.source)*Number(map.amount==null ? .8 : map.amount)));
+ const raw=Math.max(0,Math.min(1,audioSourceValue(map.source)));const responsive=Math.pow(raw,.65);return Math.max(0,Math.min(3,responsive*Number(map.amount==null ? .8 : map.amount)));
 }
 function reactiveNumber(params,key,value,min,max){
  const mod=audioMod(params,key);return Math.max(min,Math.min(max,Number(value)+mod*(max-min)));
@@ -1247,8 +1247,8 @@ function addAudioMap(parent,params,key){
  [["off","Keine Musiksteuerung"],["bass","Bass"],["mid","Mitten"],["treble","Höhen"],["bassbeat","Bass-Impuls"],["midbeat","Mitten-Impuls"],["treblebeat","Höhen-Impuls"],["beat","Beat / Impuls"],["all","Gesamtpegel"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;select.appendChild(o)});
  select.value=current.source||"off";
  const label=document.createElement("label");label.textContent="Reaktionsstärke · "+Math.round(Number(current.amount==null ? .8 : current.amount)*100)+" %";
- const amount=document.createElement("input");amount.type="range";amount.min="0";amount.max="1.5";amount.step=".05";amount.value=current.amount==null ? .8 : current.amount;
- const help=document.createElement("div");help.className="audio-map-help";help.textContent="Die gewählte Frequenz steuert diesen Regler zusätzlich zum Grundwert.";
+ const amount=document.createElement("input");amount.type="range";amount.min="0";amount.max="3";amount.step=".01";amount.value=current.amount==null ? .8 : current.amount;
+ const help=document.createElement("div");help.className="audio-map-help";help.textContent="Die gewählte Frequenz steuert diesen Shader-Regler live. Höhere Werte verstärken die Reaktion; 0 % deaktiviert sie.";
  const saveMap=()=>{params._react[key]={source:select.value,amount:Number(amount.value)};button.textContent=select.value==="off"?"♫ Musik zuordnen":"♫ "+select.options[select.selectedIndex].text;button.classList.toggle("active",select.value!=="off");label.textContent="Reaktionsstärke · "+Math.round(Number(amount.value)*100)+" %";save()};
  button.onclick=()=>{const was=pop.hidden;document.querySelectorAll(".audio-map-pop").forEach(x=>x.hidden=true);pop.hidden=!was};
  select.onchange=saveMap;amount.oninput=saveMap;
@@ -1857,7 +1857,9 @@ resize();renderSurf();renderFx();renderP();renderBand();layout();renderIsfSettin
  const panels=[...document.querySelectorAll("[data-panel]")];
  nav.forEach(b=>b.addEventListener("click",()=>{
   nav.forEach(x=>x.classList.toggle("on",x===b));
+  activeTab=b.dataset.tab;
   panels.forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab);
+  layout();
  }));
  const status=document.getElementById("status");
  const sceneRow=document.getElementById("sceneRow");
