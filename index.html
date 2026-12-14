@@ -1155,7 +1155,8 @@ addEventListener("pointermove",moveCorner,{passive:false});
 addEventListener("pointerup",endCorner);
 addEventListener("pointercancel",endCorner);
 function layout(){
- const mappingActive=!!(editing&&activeTab==="mapping");
+ const mappingPanel=document.querySelector('.panel[data-panel="mapping"]');
+ const mappingActive=!!(editing&&mappingPanel&&!mappingPanel.hidden&&!ui.hidden);
  document.body.classList.toggle("mapping-active",mappingActive);
  const s=S[sel],col=COLS[sel%COLS.length];
  const rect=cv.getBoundingClientRect();hs.forEach((d,i)=>{const q=toS(s.C[i]);d.style.left=(rect.left+q[0]*rect.width)+"px";d.style.top=(rect.top+q[1]*rect.height)+"px";d.style.borderColor=col;d.style.background=col+"2e";d.hidden=!mappingActive;d.style.display=mappingActive?"block":"none";d.style.pointerEvents=mappingActive?"auto":"none"});
