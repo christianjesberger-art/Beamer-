@@ -10,7 +10,7 @@
 html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:manipulation}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:0}
 svg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-.h{position:fixed;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:3px solid var(--accent);background:rgba(255,181,46,.24);box-shadow:0 0 0 5px rgba(244,184,75,.12),0 3px 14px rgba(0,0,0,.45);touch-action:none;cursor:grab;z-index:9;pointer-events:auto;user-select:none;-webkit-user-select:none}.h:active{background:rgba(255,205,105,.48);transform:scale(1.08)}
+body:not(.mapping-active) .h{display:none!important}.h{position:fixed;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:3px solid var(--accent);background:rgba(255,181,46,.24);box-shadow:0 0 0 5px rgba(244,184,75,.12),0 3px 14px rgba(0,0,0,.45);touch-action:none;cursor:grab;z-index:9;pointer-events:auto;user-select:none;-webkit-user-select:none}.h:active{background:rgba(255,205,105,.48);transform:scale(1.08)}
 #topbar{position:fixed;z-index:8;top:env(safe-area-inset-top,0px);left:0;right:0;height:54px;padding:7px 12px;display:flex;align-items:center;gap:10px;background:linear-gradient(110deg,rgba(8,15,22,.98),rgba(15,27,38,.96));border-bottom:1px solid #304252;box-shadow:0 8px 28px rgba(0,0,0,.22);backdrop-filter:blur(18px)}
 .brand{font-size:15px;font-weight:750;letter-spacing:.2px;white-space:nowrap}.brand span{color:var(--accent)}
 #topbar .spacer{flex:1}
@@ -1155,11 +1155,13 @@ addEventListener("pointermove",moveCorner,{passive:false});
 addEventListener("pointerup",endCorner);
 addEventListener("pointercancel",endCorner);
 function layout(){
+ const mappingActive=!!(editing&&activeTab==="mapping");
+ document.body.classList.toggle("mapping-active",mappingActive);
  const s=S[sel],col=COLS[sel%COLS.length];
- const rect=cv.getBoundingClientRect();hs.forEach((d,i)=>{const q=toS(s.C[i]);d.style.left=(rect.left+q[0]*rect.width)+"px";d.style.top=(rect.top+q[1]*rect.height)+"px";d.style.borderColor=col;d.style.background=col+"2e";d.hidden=!editing||activeTab!=="mapping"});
+ const rect=cv.getBoundingClientRect();hs.forEach((d,i)=>{const q=toS(s.C[i]);d.style.left=(rect.left+q[0]*rect.width)+"px";d.style.top=(rect.top+q[1]*rect.height)+"px";d.style.borderColor=col;d.style.background=col+"2e";d.hidden=!mappingActive});
  sv.innerHTML=S.map((q,j)=>shapeSvg(q,j)).join("");
  if(editing&&V.z<.999){const a=toS([0,0]),b=toS([1,1]);sv.innerHTML+='<rect x="'+a[0]*innerWidth+'" y="'+a[1]*innerHeight+'" width="'+(b[0]-a[0])*innerWidth+'" height="'+(b[1]-a[1])*innerHeight+'" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="2 6"/>'}
- sv.hidden=!editing||activeTab!=="mapping";
+ sv.hidden=!mappingActive;
 }
 function renderSurf(){
  sfRow.innerHTML="";
