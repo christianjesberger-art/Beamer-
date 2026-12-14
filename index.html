@@ -1287,7 +1287,8 @@ function renderIsfSettings(){
    const val=p[key]||def;addRange(isfCustomSettings,label+" · X",key+"_x",val[0],0,1,.01,v=>p[key]=[v,Number((p[key]||def)[1])]);addRange(isfCustomSettings,label+" · Y",key+"_y",val[1],0,1,.01,v=>p[key]=[Number((p[key]||def)[0]),v]);
   }
  });
- renderIsfAudioMappings(p,inputs);\n document.getElementById("isfNoCustom").hidden=count>0;
+ renderIsfAudioMappings(p,inputs);
+ document.getElementById("isfNoCustom").hidden=count>0;
 }
 async function compileIsf(item){if(isfPrograms[item.id])return;const p=makeProgram(item.vs,item.fs);isfPrograms[item.id]={program:p,name:item.name,meta:item.meta||{},library:item.library||""}}
 async function refreshIsf(){const row=document.getElementById("isfList");row.innerHTML="";const items=await isfStore("readonly",st=>st.getAll());isfShaders.splice(0,isfShaders.length,...(items||[]));let rejected=0;for(const item of isfShaders){try{await compileIsf(item)}catch(e){rejected++;const bad=document.createElement("button");bad.disabled=true;bad.textContent=item.name+" · inkompatibel";bad.title=e&&e.message?e.message:"Shader konnte nicht kompiliert werden";row.appendChild(bad);continue}const btn=document.createElement("button");btn.textContent=item.name;btn.classList.toggle("active",S[sel].isfId===item.id);btn.onclick=()=>{S[sel].isfId=item.id;S[sel].isfParams=S[sel].isfParams||{};save();renderFx();refreshIsf();renderIsfSettings();document.getElementById("status").textContent="ISF-Shader aktiv: "+item.name};row.appendChild(btn)}const status=document.getElementById("isfOnlineStatus");if(status)status.textContent=(isfShaders.length-rejected)+" Shader sind kompatibel und auswählbar. "+rejected+" Shader wurden wegen eines Kompatibilitäts- oder Compile-Fehlers übersprungen; antippen/halten auf dem deaktivierten Eintrag zeigt den Grund.";renderIsfSettings()}
