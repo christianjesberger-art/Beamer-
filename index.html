@@ -1158,7 +1158,7 @@ function layout(){
  const mappingActive=!!(editing&&activeTab==="mapping");
  document.body.classList.toggle("mapping-active",mappingActive);
  const s=S[sel],col=COLS[sel%COLS.length];
- const rect=cv.getBoundingClientRect();hs.forEach((d,i)=>{const q=toS(s.C[i]);d.style.left=(rect.left+q[0]*rect.width)+"px";d.style.top=(rect.top+q[1]*rect.height)+"px";d.style.borderColor=col;d.style.background=col+"2e";d.hidden=!mappingActive});
+ const rect=cv.getBoundingClientRect();hs.forEach((d,i)=>{const q=toS(s.C[i]);d.style.left=(rect.left+q[0]*rect.width)+"px";d.style.top=(rect.top+q[1]*rect.height)+"px";d.style.borderColor=col;d.style.background=col+"2e";d.hidden=!mappingActive;d.style.display=mappingActive?"block":"none";d.style.pointerEvents=mappingActive?"auto":"none"});
  sv.innerHTML=S.map((q,j)=>shapeSvg(q,j)).join("");
  if(editing&&V.z<.999){const a=toS([0,0]),b=toS([1,1]);sv.innerHTML+='<rect x="'+a[0]*innerWidth+'" y="'+a[1]*innerHeight+'" width="'+(b[0]-a[0])*innerWidth+'" height="'+(b[1]-a[1])*innerHeight+'" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="2 6"/>'}
  sv.hidden=!mappingActive;
