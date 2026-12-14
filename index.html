@@ -40,7 +40,27 @@ input{font:inherit;font-size:13px;color:var(--text);background:#0d1118;border:1p
 #audioMeters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0 14px;padding:12px;border:1px solid #354354;border-radius:13px;background:#111b27}#audioMeters .meter{min-width:0}#audioMeters .meter-label{display:flex;justify-content:space-between;gap:4px;font-size:11px;color:#cbd8e4;margin-bottom:6px}#audioMeters .meter-track{height:8px;background:#263647;border-radius:99px;overflow:hidden}#audioMeters .meter-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#22b8a7,#f3bd55);transition:width .08s linear}#isfSettings{margin:8px 0 12px;padding:13px;border:1px solid #354354;border-radius:14px;background:linear-gradient(145deg,rgba(35,48,62,.72),rgba(17,23,32,.92));box-shadow:0 12px 30px rgba(0,0,0,.18)}#isfSettings .setting-row{display:grid;grid-template-columns:1fr;gap:4px;padding:7px 0}#isfSettings label{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#dce5ef}#isfSettings output{color:var(--cyan);font-variant-numeric:tabular-nums}#isfSettings input[type=range]{width:100%;accent-color:var(--accent);padding:0;min-height:28px;background:transparent}#isfSettings input[type=color]{width:100%;height:38px;flex:auto;padding:3px;border-radius:9px}#isfCustomSettings .setting-row{border-top:1px solid rgba(150,170,190,.12)}.audio-map-line{display:flex;justify-content:flex-end;margin-top:3px}.audio-map-btn{font-size:10px!important;min-height:27px!important;padding:4px 9px!important;border-radius:9px!important;background:#172b3b!important;border-color:#416176!important;color:#bcecff!important}.audio-map-btn.active{background:#164b4a!important;border-color:#43c9ad!important;color:#b9ffeb!important}.audio-map-pop{display:grid;grid-template-columns:1fr;gap:7px;padding:9px;margin-top:5px;border:1px solid #3b5669;border-radius:10px;background:#0d1722}.audio-map-pop[hidden]{display:none}.audio-map-pop label{font-size:11px;color:#c8d6e5}.audio-map-pop select{width:100%;min-height:34px;background:#172434;color:#eef6ff;border:1px solid #40566c;border-radius:8px;padding:5px}.audio-map-pop input[type=range]{width:100%;min-height:24px}.audio-map-help{font-size:10px;color:#91a7bb}#isfCustomSettings input[type=checkbox]{accent-color:var(--accent);width:22px;height:22px;justify-self:end}#audioTuning,#effectTuning{display:grid;grid-template-columns:1fr;gap:3px;margin:6px 0 12px;padding:10px 12px;border:1px solid #354354;border-radius:12px;background:rgba(17,23,32,.72)}#audioTuning .setting-row,#effectTuning .setting-row{display:grid;grid-template-columns:1fr;gap:4px;padding:7px 0;border-bottom:1px solid rgba(150,170,190,.12);font-size:12px;color:#dce5ef}#audioTuning .setting-row span,#effectTuning .setting-row span{display:flex;justify-content:space-between;align-items:center}#audioTuning output,#effectTuning output{color:var(--cyan);font-variant-numeric:tabular-nums}#audioTuning input[type=range],#effectTuning input[type=range]{width:100%;accent-color:var(--accent);min-height:26px;background:transparent}#shapeSelect{width:100%;min-height:38px;background:#172434;color:#eef6ff;border:1px solid #40566c;border-radius:9px;padding:6px}
 #isfOnlineTools{display:flex;gap:7px;align-items:center;margin-top:5px}#isfOnlineTools input{min-width:110px}#isfOnlineList{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px;max-height:24vh;overflow-y:auto;padding:5px 1px 8px}#isfOnlineList .shader-card{min-width:0;background:#111720;border:1px solid #303a49;border-radius:10px;overflow:hidden}#isfOnlineList img{display:block;width:100%;height:78px;object-fit:cover;background:#090d14}#isfOnlineList button{width:100%;min-height:36px;border:0;border-radius:0;padding:7px 8px;font-size:11px;white-space:normal;text-align:left}#isfOnlineList small{display:block;padding:0 8px 7px;color:var(--muted);font-size:9px}#isfOnlineList .shader-card.loading{border-color:var(--cyan)}
 @media(min-width:700px){#ui{left:50%;transform:translateX(-50%);width:min(920px,94vw);border:1px solid var(--line);border-radius:16px 16px 0 0}#topbar{padding-left:20px;padding-right:20px}.panel{padding:12px 4px 4px}}
-.panel-menu{position:relative;display:flex;justify-content:flex-end;margin:2px 0 7px;z-index:5}.panel-menu>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #40576a;border-radius:10px;background:#1a2a38;color:#dcebf5;font-size:12px;font-weight:700;cursor:pointer}.panel-menu>summary::-webkit-details-marker{display:none}.panel-menu>summary:after{content:"⌄";color:var(--cyan)}.panel-menu[open]>summary:after{content:"⌃"}.panel-menu-list{position:absolute;right:0;top:calc(100% + 6px);width:min(270px,84vw);max-height:42vh;overflow:auto;padding:7px;border:1px solid #3c566a;border-radius:14px;background:rgba(12,21,31,.98);box-shadow:0 16px 38px #0009;backdrop-filter:blur(18px);display:grid;gap:5px}.panel-menu-list button{width:100%;text-align:left;min-height:42px;background:#172634;border-color:#304657}.panel-menu-list button.active{border-color:var(--accent);color:#ffd27b;background:#332d22}.panel .tool-group{scroll-margin-top:8px}.panel .tool-group[open]{border-color:#526b7e}.panel .tool-group>.group-content{padding-top:2px}.panel-menu-hint{font-size:10px;color:var(--muted);margin:0 0 5px 2px}@media(max-height:700px){#ui{max-height:54vh}.panel-menu-list{max-height:34vh}}</style>
+.panel-menu{position:relative;display:flex;justify-content:flex-end;margin:2px 0 7px;z-index:5}.panel-menu>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #40576a;border-radius:10px;background:#1a2a38;color:#dcebf5;font-size:12px;font-weight:700;cursor:pointer}.panel-menu>summary::-webkit-details-marker{display:none}.panel-menu>summary:after{content:"⌄";color:var(--cyan)}.panel-menu[open]>summary:after{content:"⌃"}.panel-menu-list{position:absolute;right:0;top:calc(100% + 6px);width:min(270px,84vw);max-height:42vh;overflow:auto;padding:7px;border:1px solid #3c566a;border-radius:14px;background:rgba(12,21,31,.98);box-shadow:0 16px 38px #0009;backdrop-filter:blur(18px);display:grid;gap:5px}.panel-menu-list button{width:100%;text-align:left;min-height:42px;background:#172634;border-color:#304657}.panel-menu-list button.active{border-color:var(--accent);color:#ffd27b;background:#332d22}.panel .tool-group{scroll-margin-top:8px}.panel .tool-group[open]{border-color:#526b7e}.panel .tool-group>.group-content{padding-top:2px}.panel-menu-hint{font-size:10px;color:var(--muted);margin:0 0 5px 2px}@media(max-height:700px){#ui{max-height:54vh}.panel-menu-list{max-height:34vh}}#ui{display:flex;flex-direction:column;max-height:64vh;padding:0 12px calc(7px + env(safe-area-inset-bottom,0px));overflow:hidden;gap:0}
+#panelGrip{order:2;flex:0 0 30px;display:flex;align-items:center;justify-content:center;gap:10px;position:relative;border-top:1px solid rgba(115,143,164,.16);color:#91a7bb;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+#collapseControls{position:absolute;left:50%;top:2px;transform:translateX(-50%);width:54px;min-height:24px;height:24px;padding:0;border:0;background:transparent;box-shadow:none;display:grid;place-items:center}
+#collapseControls span{width:34px;height:4px;border-radius:8px;background:#71899a;display:block}
+#activeSectionLabel{font-weight:750;color:#c8d8e5}
+#quickHide{position:absolute;right:2px;top:0;min-height:26px;height:26px;padding:0 9px;border:0;background:transparent;box-shadow:none;color:#91a7bb}
+#nav{order:3;flex:0 0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;overflow:visible;padding:6px 0 2px;border-top:1px solid rgba(115,143,164,.18);border-bottom:0}
+#nav button{min-width:0;min-height:49px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid transparent;border-radius:12px;background:transparent;color:#8296a7;font-size:10px;font-weight:700;box-shadow:none}
+#nav button .navIcon{font-size:19px;line-height:21px;color:#a8bac8}
+#nav button.on{background:linear-gradient(180deg,rgba(244,184,75,.18),rgba(244,184,75,.07));border-color:rgba(244,184,75,.42);color:#ffd27b;box-shadow:inset 0 0 0 1px rgba(255,210,123,.06)}
+#nav button.on .navIcon{color:#ffd27b}
+.panel{order:1;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:7px 0 8px;scrollbar-width:thin}
+#ui.controls-collapsed{max-height:110px}
+#ui.controls-collapsed .panel{display:none}
+#ui.controls-collapsed #panelGrip{order:1;flex-basis:22px;border-top:0}
+#ui.controls-collapsed #collapseControls{top:0}
+#ui.controls-collapsed #collapseControls span{background:var(--accent)}
+#ui.controls-collapsed #nav{order:2}
+@media(min-width:700px){#ui{max-height:58vh}#nav button{min-height:52px;font-size:11px}}
+@media(max-height:700px){#ui{max-height:58vh}#ui.controls-collapsed{max-height:104px}}
+</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -52,12 +72,13 @@ input{font:inherit;font-size:13px;color:var(--text);background:#0d1118;border:1p
   <button id="hide" title="Bedienfeld ausblenden" aria-label="Bedienfeld ausblenden">⌄</button>
 </div>
 <div id="ui">
-  <div id="nav">
-    <button class="on" data-tab="mapping">Mapping</button>
-    <button data-tab="media">Medien</button>
-    <button data-tab="effects">Effekte</button>
-    <button data-tab="audio">Audio</button>
-    <button data-tab="projects">Projekte</button>
+  <div id="panelGrip"><button id="collapseControls" type="button" aria-label="Steuerleiste einklappen"><span></span></button><span id="activeSectionLabel">Mapping</span><button id="quickHide" type="button" aria-label="Bedienfeld ausblenden">⌄</button></div>
+  <div id="nav" role="navigation" aria-label="Hauptbereiche">
+    <button class="on" data-tab="mapping"><span class="navIcon">⌗</span><span>Mapping</span></button>
+    <button data-tab="media"><span class="navIcon">▣</span><span>Medien</span></button>
+    <button data-tab="effects"><span class="navIcon">✦</span><span>Effekte</span></button>
+    <button data-tab="audio"><span class="navIcon">♫</span><span>Audio</span></button>
+    <button data-tab="projects"><span class="navIcon">▤</span><span>Projekte</span></button>
   </div>
   <section class="panel" data-panel="mapping">
     <details class="tool-group" open data-section="Flächen"><summary>▦ Projektionsflächen</summary><div class="group-content"><div class="row" id="sf"></div></div></details>
@@ -1620,6 +1641,11 @@ const panelToggle=document.getElementById("hide");
 function syncPanelToggle(){panelToggle.textContent=ui.hidden?"☰":"⌄";panelToggle.title=ui.hidden?"Bedienfeld anzeigen":"Bedienfeld ausblenden";panelToggle.setAttribute("aria-label",panelToggle.title)}
 panelToggle.onclick=()=>{ui.hidden=!ui.hidden;syncPanelToggle()};
 syncPanelToggle();
+const collapseControls=document.getElementById("collapseControls");
+collapseControls.onclick=()=>{ui.classList.toggle("controls-collapsed");collapseControls.setAttribute("aria-label",ui.classList.contains("controls-collapsed")?"Steuerleiste ausklappen":"Steuerleiste einklappen")};
+document.getElementById("quickHide").onclick=()=>{ui.hidden=true;syncPanelToggle()};
+const activeSectionLabel=document.getElementById("activeSectionLabel");
+document.querySelectorAll("#nav [data-tab]").forEach(b=>b.addEventListener("click",()=>{activeSectionLabel.textContent=b.textContent.trim();ui.classList.remove("controls-collapsed")}));
 document.getElementById("load").onclick=()=>fileIn.click();
 fileIn.onchange=async()=>{
  const f=fileIn.files[0];if(!f)return;
